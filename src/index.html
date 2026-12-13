@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Eşleş</title>
+<link rel="stylesheet" href="shared/style.css">
+<style>
+.res{margin-top:26px;display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:20px}
+@media(max-width:760px){.res{grid-template-columns:minmax(0,1fr)}}
+.scorebox{background:var(--ink);color:var(--bg);border-radius:18px;padding:24px;display:flex;flex-direction:column;gap:12px;align-items:flex-start;align-self:start}
+.ring{width:150px;height:150px}
+.ring text{font:800 40px system-ui,sans-serif;fill:currentColor}
+.scorebox h3{font-size:20px}
+.scorebox p{margin:0;font-size:15px;opacity:.9}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px}
+.list{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.list li{padding:12px 14px;border-radius:12px;background:var(--bg)}
+.list b{display:block}
+.list span{color:var(--mut);font-size:14px}
+.dot{width:10px;height:10px;border-radius:50%;flex:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding:6px 12px;border-radius:999px;background:var(--soft);font-size:14px}
+.note{white-space:pre-wrap;background:var(--bg);border-radius:12px;padding:14px;margin:0}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+ <div class="brand"><img src="icon.png" alt=""><div><h1>Eşleş</h1><p>İş ilanını CV'nle karşılaştır, nereden güçlü olduğunu gör.</p></div></div>
+ <button class="gear" id="gear" title="Yapay zekâ ayarları">Ayarlar <span class="pv"></span></button>
+</div></header>
+
+<main class="wrap">
+ <div class="banner" id="nokey" hidden><p><b>Başlamak için bir API anahtarı ekle.</b> Gemini anahtarı ücretsiz, iki dakikada alınıyor.</p><button class="btn or sm" data-open-settings>Anahtar ekle</button></div>
+
+ <div class="grid2" style="margin-top:18px">
+  <div class="pane">
+   <h2>İş ilanı</h2>
+   <p class="hint">İlan metnini yapıştır ya da dosyayı buraya sürükle (.pdf, .docx, .txt).</p>
+   <textarea id="ilan" placeholder="Pozisyon, sorumluluklar, aranan nitelikler…"></textarea>
+   <div class="row"><label class="btn ghost sm file">Dosya seç<input type="file" accept=".pdf,.docx,.txt,.md" data-for="ilan"></label><button class="btn ghost sm" id="ilan-clear">Temizle</button><span class="meta" id="ilan-n"></span></div>
+  </div>
+  <div class="pane">
+   <h2>CV'n</h2>
+   <p class="hint">Bir kez eklemen yeter, bu bilgisayarda hatırlanır.</p>
+   <textarea id="cv" placeholder="CV metnin ya da PDF/Word dosyan…"></textarea>
+   <div class="row"><label class="btn ghost sm file">Dosya seç<input type="file" accept=".pdf,.docx,.txt,.md" data-for="cv"></label><span class="meta" id="cv-n"></span></div>
+  </div>
+ </div>
+ <div class="row" style="margin-top:18px">
+  <button class="btn or" id="match">Eşleştir</button>
+  <button class="btn ghost" id="stop" hidden>Durdur</button>
+  <span class="status" id="st"></span>
+ </div>
+
+ <div class="empty" id="empty">Sonuç burada çıkacak: uyum puanı, güçlü yönlerin, açıkların, CV'ye eklenecek maddeler ve kısa bir başvuru notu.</div>
+ <div id="out" hidden></div>
+</main>
+
+<script src="shared/caki.js"></script>
+<script src="vendor/pdf.min.js"></script>
+<script src="vendor/mammoth.browser.min.js"></script>
+<script>
+{
+const {$,$$,esc,st,chars,words,ai,copy}=Caki;
+const arr=a=>Array.isArray(a)?a:[];
+const paintKey=()=>{$('#nokey').hidden=ai.ready()};
+document.addEventListener('caki-ai',paintKey);paintKey();
+
+/* dosya okuma (yerel) */
+if(window.pdfjsLib)pdfjsLib.GlobalWorkerOptions.workerSrc='vendor/pdf.worker.min.js';
+async function readFile(f){
+ const n=f.name.toLowerCase();
+ if(n.endsWith('.pdf')){
+  const pdf=await pdfjsLib.getDocument({data:new Uint8Array(await f.arrayBuffer()),isEvalSupported:false}).promise;const out=[];
+  for(let i=1;i<=pdf.numPages;i++){const c=await(await pdf.getPage(i)).getTextContent();out.push(c.items.map(x=>x.str+(x.hasEOL?'\n':' ')).join(''))}
+  const t=out.join('\n\n').replace(/[ \t]+\n/g,'\n').trim();
+  if(!t)throw new Error('Bu PDF taranmış bir görüntü gibi, içinden metin okunamadı.');
+  return t;
+ }
+ if(n.endsWith('.docx'))return(await mammoth.extractRawText({arrayBuffer:await f.arrayBuffer()})).value.trim();
+ if(n.endsWith('.doc'))throw new Error('Eski .doc biçimi okunamıyor, .docx ya da PDF olarak kaydet.');
+ return(await f.text()).trim();
+}
+async function intoBox(id,f){
+ const ta=$('#'+id),m=$('#'+id+'-n');m.textContent=f.name+' okunuyor…';
+ try{ta.value=await readFile(f);save(id);m.textContent=`${f.name} · ${words(ta.value)} kelime`}
+ catch(e){m.textContent=e.message||'Dosya okunamadı.'}
+}
+function save(id){st.set('esles-'+id,$('#'+id).value)}
+$$('input[type=file]').forEach(i=>i.addEventListener('change',()=>{if(i.files[0])intoBox(i.dataset.for,i.files[0]);i.value=''}));
+['ilan','cv'].forEach(id=>{
+ const ta=$('#'+id),m=$('#'+id+'-n');
+ ta.value=st.get('esles-'+id)||'';
+ const cnt=()=>m.textContent=ta.value.trim()?words(ta.value)+' kelime':'';
+ cnt();
+ ta.addEventListener('input',()=>{save(id);cnt()});
+ ta.addEventListener('dragover',e=>{e.preventDefault();ta.classList.add('drag')});
+ ta.addEventListener('dragleave',()=>ta.classList.remove('drag'));
+ ta.addEventListener('drop',e=>{const f=e.dataTransfer.files[0];ta.classList.remove('drag');if(f){e.preventDefault();intoBox(id,f)}});
+});
+$('#ilan-clear').addEventListener('click',()=>{$('#ilan').value='';save('ilan');$('#ilan-n').textContent='';$('#ilan').focus()});
+
+/* eşleştirme */
+const prompt=(ilan,cv)=>`Sen deneyimli bir işe alım uzmanı ve kariyer koçusun. Aşağıdaki İŞ İLANI ile ADAYIN CV'sini karşılaştır.
+
+Kurallar:
+- Yalnızca CV'de gerçekten yazan bilgilere dayan. CV'de olmayan deneyim, araç, sayı ya da sertifika UYDURMA.
+- "guclu": ilandaki bir beklentiyi CV'deki somut bir kanıtla eşleştir (3-6 madde).
+- "acik": ilanın isteyip CV'nin göstermediği şeyler (2-5 madde); "oneri" adayın dürüstçe yapabileceği bir şey olsun: CV'deki bir deneyimi öne çıkarmak, kısa bir eğitim, küçük bir proje.
+- "one_cikar": CV'ye doğrudan yapıştırılabilecek, fiille başlayan, CV'deki gerçek bilgileri ilanın diliyle yeniden yazan maddeler (3-6).
+- "eksik_kelimeler": ilanda geçip CV'de hiç geçmeyen anahtar kelimeler (en fazla 12).
+- "puan" 0-100: ilanın zorunlu nitelikleri ağır basar; dürüst ol, şişirme.
+- "not": ilanın dilinde, en fazla 380 karakter, işe alım yöneticisine kısa ve samimi bir başvuru notu; klişe yok.
+- Diğer tüm alanlar Türkçe.
+
+Yanıtı yalnızca şu JSON biçiminde ver, başka metin yazma:
+{"rol":"ilan başlığı ve şirket","puan":0,"karar":"1-2 cümlelik net değerlendirme","guclu":[{"baslik":"","kanit":""}],"acik":[{"baslik":"","oneri":""}],"one_cikar":[""],"eksik_kelimeler":[""],"baslik_onerisi":"CV için başlık önerisi","not":""}
+
+İŞ İLANI:
+"""
+${ilan}
+"""
+
+CV:
+"""
+${cv}
+"""`;
+function ring(p){const c=2*Math.PI*62,col=p>=70?'#5fd08f':p>=50?'#ff7a1a':'#ff8a6b';return`<svg class="ring" viewBox="0 0 150 150" role="img" aria-label="Uyum puanı ${p}"><circle cx="75" cy="75" r="62" fill="none" stroke="currentColor" stroke-opacity=".15" stroke-width="14"/><circle cx="75" cy="75" r="62" fill="none" stroke="${col}" stroke-width="14" stroke-linecap="round" stroke-dasharray="${c*p/100} ${c}" transform="rotate(-90 75 75)"/><text x="75" y="89" text-anchor="middle">${p}</text></svg>`}
+function render(r){
+ const p=Math.max(0,Math.min(100,Math.round(+r.puan||0))),note=String(r.not||'');
+ $('#out').innerHTML=`<div class="res">
+  <div class="scorebox">${ring(p)}<h3>${esc(r.rol||'Uyum değerlendirmesi')}</h3><p>${esc(r.karar)}</p>${r.baslik_onerisi?`<p><b>CV başlığı:</b> ${esc(r.baslik_onerisi)}</p>`:''}<button class="btn sm" style="background:var(--bg);color:var(--ink)" id="copy-all">Raporu kopyala</button></div>
+  <div class="cols">
+   <div class="pane"><h3><i class="dot" style="background:var(--ok)"></i>Güçlü yönlerin</h3><ul class="list">${arr(r.guclu).map(x=>`<li><b>${esc(x.baslik)}</b><span>${esc(x.kanit)}</span></li>`).join('')}</ul></div>
+   <div class="pane"><h3><i class="dot" style="background:var(--bad)"></i>Açıkların</h3><ul class="list">${arr(r.acik).map(x=>`<li><b>${esc(x.baslik)}</b><span>${esc(x.oneri)}</span></li>`).join('')}</ul></div>
+   <div class="pane"><h3><i class="dot" style="background:var(--sky)"></i>CV'ye eklenecek maddeler</h3><ul class="list">${arr(r.one_cikar).map((x,i)=>`<li>${esc(x)}<div class="row"><button class="btn ghost sm" data-cp="${i}">Kopyala</button></div></li>`).join('')}</ul></div>
+   <div class="pane"><h3><i class="dot" style="background:var(--or)"></i>Başvuru notu</h3><p class="note">${esc(note)}</p><p class="meta">${chars(note)} karakter</p><div class="row"><button class="btn ghost sm" id="copy-note">Kopyala</button></div>
+   ${arr(r.eksik_kelimeler).length?`<h3 style="margin-top:18px">İlanda olup CV'de olmayanlar</h3><div class="chips">${arr(r.eksik_kelimeler).map(k=>`<span class="chip">${esc(k)}</span>`).join('')}</div>`:''}</div>
+  </div></div>`;
+ $('#empty').hidden=true;$('#out').hidden=false;
+ $$('[data-cp]').forEach(b=>b.addEventListener('click',()=>copy(arr(r.one_cikar)[+b.dataset.cp],b)));
+ $('#copy-note').addEventListener('click',e=>copy(note,e.currentTarget));
+ $('#copy-all').addEventListener('click',e=>copy([`${r.rol||''} — Uyum: ${p}/100`,r.karar,'','GÜÇLÜ YÖNLER',...arr(r.guclu).map(x=>`• ${x.baslik}: ${x.kanit}`),'','AÇIKLAR',...arr(r.acik).map(x=>`• ${x.baslik}: ${x.oneri}`),'','CV MADDELERİ',...arr(r.one_cikar).map(x=>'• '+x),'','EKSİK ANAHTAR KELİMELER: '+arr(r.eksik_kelimeler).join(', '),'CV BAŞLIĞI: '+(r.baslik_onerisi||''),'','BAŞVURU NOTU',note].join('\n'),e.currentTarget));
+}
+try{const last=JSON.parse(st.get('esles-last')||'null');if(last)render(last)}catch(e){}
+
+let ac=null;
+$('#match').addEventListener('click',async()=>{
+ const ilan=$('#ilan').value.trim(),cv=$('#cv').value.trim(),s=$('#st');s.className='status';
+ if(!ai.ready()){Caki.openSettings();return}
+ if(ilan.length<80){s.textContent='İlan metni çok kısa görünüyor.';return}
+ if(cv.length<150){s.textContent='CV metni çok kısa görünüyor.';return}
+ ac=new AbortController();$('#match').disabled=true;$('#stop').hidden=false;s.textContent='İlan ve CV karşılaştırılıyor…';
+ try{
+  const r=await ai.json(prompt(ilan.slice(0,15000),cv.slice(0,15000)),{signal:ac.signal});
+  if(!r||typeof r!=='object'||!('puan' in r))throw new ai.AIError('Yanıt beklenen biçimde gelmedi, tekrar dene.');
+  render(r);st.set('esles-last',JSON.stringify(r));s.textContent='';
+ }catch(e){s.className=e.code==='abort'?'status':'status err';s.textContent=e.message||'Bir sorun çıktı, tekrar dene.'}
+ finally{$('#match').disabled=false;$('#stop').hidden=true}
+});
+$('#stop').addEventListener('click',()=>ac?.abort());
+}
+</script>
+</body>
+</html>

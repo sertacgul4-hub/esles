@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Eşleş · Read the posting, add your CV, see where you stand.</title>
+<meta name="description" content="A desktop app that compares a job posting with your CV: match score, strengths, gaps, CV bullets and a short cover note.">
+<link rel="icon" href="../icon.png">
+<link rel="alternate" hreflang="tr" href="../">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f2f7fb,#0b1726);--card:light-dark(#fff,#11233a);--ink:light-dark(#10223a,#e6f0fa);--mut:light-dark(#4f6379,#9db1c7);--line:light-dark(#d6e3ee,#24405c);--band:#4fb3e8}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,-apple-system,"Segoe UI",Inter,Roboto,sans-serif}
+h1,h2,h3{line-height:1.08;margin:0;letter-spacing:-.015em}
+a{color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.top{background:var(--band);color:#0d2036}
+nav{display:flex;justify-content:space-between;align-items:center;padding:18px 0;gap:12px}
+nav .b{display:flex;gap:10px;align-items:center;font-weight:800;font-size:20px;text-decoration:none}
+nav .b img{width:34px;height:34px;border-radius:9px}
+nav .r{display:flex;gap:16px;font-weight:600;font-size:15px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:40px;align-items:center;padding:26px 0 0}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}}
+.hero h1{font-size:clamp(36px,5.4vw,58px);font-weight:800}
+.hero p.lead{font-size:19px;margin:16px 0 24px;color:#163452;max-width:34em}
+.dls{display:flex;flex-wrap:wrap;gap:12px}
+.dl{display:flex;flex-direction:column;justify-content:center;min-height:62px;padding:10px 20px;border-radius:14px;background:#0d2036;color:#fff;text-decoration:none;font-weight:700}
+.dl small{font-weight:500;opacity:.75;font-size:13px}
+.dl.alt{background:#fff;color:#0d2036}
+.rel{margin:14px 0 0;font-size:14px;color:#163452}
+.shot{align-self:end;margin-bottom:-60px}
+.shot img{display:block;width:100%;height:auto;border-radius:16px 16px 12px 12px;box-shadow:0 30px 70px rgba(6,20,40,.35)}
+.shot p{font-size:12px;color:#163452;margin:6px 4px 0;text-align:right}
+section{padding:56px 0 0}
+.first{padding-top:110px}
+h2{font-size:clamp(28px,3.4vw,38px);margin-bottom:22px}
+.feats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:14px;list-style:none;padding:0;margin:0}
+.feats li{background:var(--card);border-radius:14px;padding:16px 18px 16px 46px;position:relative}
+.feats li::before{content:"";position:absolute;left:18px;top:24px;width:12px;height:12px;border-radius:50%;background:var(--band)}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;counter-reset:s;list-style:none;padding:0;margin:0}
+.steps li{counter-increment:s;background:var(--card);border-radius:14px;padding:18px}
+.steps li::before{content:counter(s);display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--band);color:#0d2036;font-weight:800;margin-bottom:10px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:20px}
+.box{background:var(--card);border-radius:16px;padding:22px}
+.box h3{font-size:22px;margin-bottom:8px}
+.box p{margin:8px 0}
+.mut{color:var(--mut)}
+footer{margin-top:64px;padding:28px 0 40px;border-top:1px solid var(--line);font-size:15px;color:var(--mut)}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
+</style>
+</head>
+<body>
+<div class="top"><div class="wrap">
+ <nav><a class="b" href="./"><img src="../icon.png" alt="">Eşleş</a><div class="r"><a href="https://github.com/sertacgul4-hub/esles">GitHub</a><a href="../" hreflang="tr">Türkçe</a></div></nav>
+ <div class="hero">
+  <div>
+   <h1>Read the posting, add your CV, see where you stand.</h1>
+   <p class="lead">A desktop app that compares a job posting with your CV: match score, strengths, gaps, CV bullets and a short cover note.</p>
+   <div class="dls">
+    <a class="dl" id="mac" href="https://github.com/sertacgul4-hub/esles/releases/latest">Download for Mac<small>Apple Silicon · .dmg</small></a>
+    <a class="dl alt" id="win" href="https://github.com/sertacgul4-hub/esles/releases/latest">Download for Windows<small>64-bit · setup .exe</small></a>
+   </div>
+   <p class="rel"><span id="ver">Loading release info…</span> · <a href="https://github.com/sertacgul4-hub/esles/releases">All releases and notes</a><br>Free and open source (MIT).</p>
+  </div>
+  <div class="shot"><img src="../shot.png" alt="Eşleş" width="1280" height="900"><p>Data in the screenshot is sample data.</p></div>
+ </div>
+</div></div>
+
+<main class="wrap">
+ <section class="first"><h2>What it does</h2><ul class="feats"><li>Paste the posting and your CV, or drop a PDF, Word or text file.</li><li>A 0–100 match score with a plain verdict.</li><li>Strengths that tie each requirement to evidence in your CV.</li><li>Gaps, each with an honest suggestion.</li><li>Ready-to-paste CV bullets, missing keywords and a headline idea.</li><li>A cover note under 400 characters, in the posting&#x27;s language.</li></ul></section>
+ <section><h2>How to use it</h2><ol class="steps"><li>Add a free Gemini key or a Claude key in Settings.</li><li>Paste the posting and your CV, or drop them as files.</li><li>Press Match; copy bullets and the note in one click.</li></ol></section>
+ <section class="two">
+  <div class="box"><h3>AI key</h3><p class="mut">The app runs with your own key, stored only on your computer.</p><p><b>Gemini</b>: free from <a href="https://aistudio.google.com/apikey">aistudio.google.com/apikey</a> with your Google account, with a free quota.</p><p><b>Claude</b>: from <a href="https://console.anthropic.com/settings/keys">console.anthropic.com</a>, pay as you go.</p></div>
+  <div class="box"><h3>If you see a warning on first launch</h3><p class="mut">Early builds ship without Apple or Microsoft signing, so the system warns once.</p><p><b>Mac</b>: try to open the app, dismiss the warning, then click <b>Open Anyway</b> in System Settings → Privacy & Security.</p><p><b>Windows</b>: in SmartScreen choose <b>More info → Run anyway</b>.</p></div>
+ </section>
+ <section><div class="box"><h3>Privacy</h3><p>No analytics, accounts or servers. Your text leaves the computer only when you start an action, and only to the provider you chose.</p></div></section>
+</main>
+<footer><div class="wrap"><span>Eşleş · MIT · <a href="https://github.com/sertacgul4-hub/esles">Source code</a></span><a href="https://sertacgul4-hub.github.io/kisalt/en/">Sister app: Kısalt fits text into a character limit.</a></div></footer>
+
+<script>
+{
+const v=document.getElementById('ver');
+fetch('https://api.github.com/repos/sertacgul4-hub/esles/releases/latest').then(r=>r.ok?r.json():Promise.reject()).then(rel=>{
+ v.textContent='Latest release: '+String(rel.tag_name||'');
+ const as=rel.assets||[],find=re=>as.find(x=>re.test(x.name));
+ const mac=find(/aarch64\.dmg$/i)||find(/\.dmg$/i),win=find(/setup\.exe$/i)||find(/\.exe$/i)||find(/\.msi$/i);
+ if(mac)document.getElementById('mac').href=mac.browser_download_url;
+ if(win)document.getElementById('win').href=win.browser_download_url;
+}).catch(()=>{v.textContent='No release published yet. Coming soon.'});
+}
+</script>
+</body>
+</html>
