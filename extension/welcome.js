@@ -15,7 +15,7 @@ $('#ksave').addEventListener('click', async () => {
   const c = {...old, provider:prov, geminiKey:$('#gk').value.trim(), claudeKey:$('#ck').value.trim(), geminiModel:$('#gm').value.trim() || DEF.geminiModel, claudeModel:$('#cm').value.trim() || DEF.claudeModel};
   if(!hasKey(c)){ s.className = 'status err'; s.textContent = 'Anahtar alanı boş.'; return }
   s.className = 'status'; s.innerHTML = '<span class="spin"></span>Deneniyor…';
-  try{ await ai.json('Yalnızca şu JSON ile yanıt ver: {"ok":true}', {maxTokens:50, c}); await saveCfg(c); s.textContent = 'Bağlantı çalışıyor, kaydedildi.'; loadKey() }
+  try{ await ai.call('Yalnızca şu JSON ile yanıt ver: {"ok":true}', {maxTokens:200, c}); await saveCfg(c); s.textContent = 'Bağlantı çalışıyor, kaydedildi.'; loadKey() }
   catch(e){ s.className = 'status err'; s.textContent = e.message; if(e.code !== 'key') await saveCfg(c) }
 });
 $('#auto').addEventListener('change', async () => { const c = await cfg(); c.auto = $('#auto').checked; await saveCfg(c) });

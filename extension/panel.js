@@ -27,8 +27,15 @@ async function readJob(){
   if(!tab) return {state:'none'};
   if(!tab.url) return {state:'noperm', tab};
   if(!/^https:\/\//.test(tab.url)) return {state:'none', tab};
-  try{ const [r] = await chrome.scripting.executeScript({target:{tabId:tab.id}, func:eslesExtract}); return {state:r?.result?.ok ? 'ok' : 'nojob', tab, job:r?.result} }
-  catch(e){ return {state:'noperm', tab} }
+  let rs;
+  try{ rs = await chrome.scripting.executeScript({target:{tabId:tab.id, allFrames:true}, func:eslesExtract}) }
+  catch(e){ try{ rs = await chrome.scripting.executeScript({target:{tabId:tab.id}, func:eslesExtract}) }catch(e2){ return {state:'noperm', tab} } }
+  // ilan bazen sayfanın içindeki bir çerçevede olur: en dolu sonucu al, kimliği ana sayfadan
+  const top = (rs.find(x => x.frameId === 0) || rs[0] || {}).result;
+  const best = rs.map(x => x.result).filter(x => x && x.ok).sort((a, b) => b.len - a.len)[0];
+  if(!best) return {state:'nojob', tab, job:top};
+  const job = top && top !== best && top.key !== top.url.split('#')[0] ? {...best, key:top.key, site:top.site, url:top.url, title:best.title || top.title} : best;
+  return {state:'ok', tab, job};
 }
 function showJob(j, msg){
   $('#site').textContent = j ? SITE[j.site] || 'Site' : '—';

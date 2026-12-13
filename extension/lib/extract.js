@@ -6,11 +6,12 @@ function eslesExtract(){
   const first = (sels, root = document) => { for(const s of sels){ const e = root.querySelector(s); if(e && txt(e)) return e } return null };
   const firstLine = s => String(s || '').split('\n').map(x => x.trim()).filter(Boolean)[0] || '';
   const visible = el => !!(el && (el.offsetWidth || el.offsetHeight || el.getClientRects().length));
+  const low = s => String(s || '').replace(/İ/g, 'i').replace(/I/g, 'i').toLowerCase().replace(/ı/g, 'i').replace(/\u0307/g, '').trim();
   const htmlToText = h => { const d = document.createElement('div'); d.innerHTML = String(h || '').replace(/<\/(p|li|div|h\d)>|<br\s*\/?>/gi, '$&\n'); return clean(d.textContent) };
 
   // "İş ilanı hakkında" gibi bir başlığı bul, onu içeren yeterince büyük kutuyu döndür
   const headingBlock = re => {
-    const cands = [...document.querySelectorAll('h1,h2,h3,h4,h5,strong,span,div')].filter(e => e.children.length <= 2 && re.test(clean(e.textContent)) && visible(e));
+    const cands = [...document.querySelectorAll('h1,h2,h3,h4,h5,strong,span,div,p')].filter(e => e.children.length <= 2 && re.test(low(e.textContent)) && visible(e));
     for(const h of cands){ let p = h.parentElement; for(let i = 0; p && i < 6; i++, p = p.parentElement){ const t = txt(p); if(t.length > 300) return p } }
     return null;
   };
@@ -40,11 +41,30 @@ function eslesExtract(){
     site = 'linkedin';
     const u = new URL(url), id = u.searchParams.get('currentJobId') || (u.pathname.match(/\/jobs\/view\/(?:[^/]*?-)?(\d{6,})/) || [])[1];
     if(id) key = 'linkedin:' + id;
-    const desc = first(['#job-details', '.jobs-description__content', '.jobs-description-content__text', '.jobs-box__html-content', '.show-more-less-html__markup', '.description__text'])
-      || headingBlock(/^(about the job|iş ilanı hakkında|ilan hakkında|hakkında|job description)$/i);
-    text = txt(desc).replace(/^(about the job|iş ilanı hakkında)\s*/i, '');
-    title = firstLine(txt(first(['.job-details-jobs-unified-top-card__job-title', '.jobs-unified-top-card__job-title', '.jobs-details-top-card__job-title', '.top-card-layout__title', '.t-24.t-bold', 'h1'])));
-    company = firstLine(txt(first(['.job-details-jobs-unified-top-card__company-name', '.jobs-unified-top-card__company-name', '.jobs-details-top-card__company-url', '.topcard__org-name-link', '.top-card-layout__second-subline a'])));
+    // 2026 arayüzü: "İş ilanı hakkında" başlığının bulunduğu ilan paneli
+    const about = [...document.querySelectorAll('h1,h2,h3')].find(e => /^(iş ilani hakkinda|about the job)$/.test(low(e.textContent)) && visible(e));
+    if(about){
+      let sec = about; for(let i = 0; sec && i < 8 && !sec.querySelector('[data-testid="expandable-text-box"]'); i++) sec = sec.parentElement;
+      const box = sec && sec.querySelector('[data-testid="expandable-text-box"]');
+      text = txt(box) || txt(sec).replace(/^(about the job|i̇?ş ilanı hakkında)\s*/i, '');
+      let pane = about; for(let i = 0; pane && i < 14; i++){ pane = pane.parentElement; if(pane && pane.querySelector('a[href*="/jobs/view/"]')) break }
+      if(pane){
+        const ta = (id && pane.querySelector(`a[href*="/jobs/view/${id}"]`)) || pane.querySelector('a[href*="/jobs/view/"]');
+        title = firstLine(txt(ta));
+        const ca = [...pane.querySelectorAll('a[href*="/company/"]')];
+        const lab = ca.map(a => a.getAttribute('aria-label') || '').find(l => /^(şirket|company)\s*,/i.test(l));
+        company = lab ? lab.replace(/^(şirket|company)\s*,\s*/i, '').replace(/\.$/, '') : firstLine(txt(ca[0]));
+        place = firstLine(([...pane.querySelectorAll('span,p,div')].find(e => !e.children.length && /,\s*(türkiye|turkey)|uzaktan|remote/i.test(e.textContent) && e.textContent.length < 90) || {}).textContent);
+      }
+    }
+    // eski arayüz ve herkese açık ilan sayfaları
+    if(!text){
+      const desc = first(['#job-details', '.jobs-description__content', '.jobs-description-content__text', '.jobs-box__html-content', '.show-more-less-html__markup', '.description__text']);
+      text = txt(desc).replace(/^(about the job|i̇?ş ilanı hakkında)\s*/i, '');
+    }
+    if(!title) title = firstLine(txt(first(['.job-details-jobs-unified-top-card__job-title', '.jobs-unified-top-card__job-title', '.jobs-details-top-card__job-title', '.top-card-layout__title', '.t-24.t-bold', 'h1'])));
+    if(!company) company = firstLine(txt(first(['.job-details-jobs-unified-top-card__company-name', '.jobs-unified-top-card__company-name', '.jobs-details-top-card__company-url', '.topcard__org-name-link', '.top-card-layout__second-subline a'])));
+    if(!text) text = txt(document.querySelector('[data-testid="expandable-text-box"]'));
     if(!title){ const m = document.title.match(/^(?:\(\d+\)\s*)?(.+?)\s*\|\s*(.+?)\s*\|\s*LinkedIn/); if(m){ title = m[1]; company = company || m[2] } }
   }else if(/(^|\.)kariyer\.net$/.test(host)){
     site = 'kariyer';
@@ -70,7 +90,7 @@ function eslesExtract(){
     const sel = clean(String(getSelection && getSelection()));
     if(sel.length > 200) text = sel;
   }
-  if(!text) text = txt(headingBlock(/^(iş ilanı hakkında|ilan detayı|iş tanımı|genel nitelikler( ve iş tanımı)?|aranan nitelikler|about the job|job description|description)$/i));
+  if(!text) text = txt(headingBlock(/^(iş ilani hakkinda|ilan detayi|iş tanimi|genel nitelikler( ve iş tanimi)?|aranan nitelikler|about the job|job description|description)$/));
   if(!text && site === 'other') text = txt(densest());
   if(!title) title = firstLine(txt(document.querySelector('h1'))) || document.title;
 

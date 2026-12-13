@@ -38,28 +38,41 @@ function httpErr(status, body, p){
   if(status === 529 || status >= 500) return new AIError(`${pname(p)} şu an yoğun, birazdan tekrar dene.`, 'busy');
   return new AIError(`İstek başarısız (${status}). ${m}`.trim(), 'http');
 }
+let geminiThinking = true;   // model düşünme ayarını desteklemezse kapatılır
 async function call(prompt, {signal, maxTokens = 4000, c} = {}){
   c = c || await cfg(); const p = c.provider;
   if(!hasKey(c)) throw new AIError('Önce ayarlardan bir API anahtarı ekle.', 'nokey');
+  // 2 dakikalık zaman sınırı + kullanıcının Durdur düğmesi
+  const ctl = new AbortController(); let timedOut = false;
+  const timer = setTimeout(() => { timedOut = true; ctl.abort() }, 120000);
+  if(signal) signal.addEventListener('abort', () => ctl.abort(), {once:true});
+  try{ return await send(prompt, maxTokens, c, ctl.signal) }
+  catch(e){ if(e.code === 'abort' && timedOut) throw new AIError('Yanıt 2 dakikada gelmedi. Biraz sonra tekrar dene ya da Ayarlar\'dan başka bir model seç.', 'timeout'); throw e }
+  finally{ clearTimeout(timer) }
+}
+async function send(prompt, maxTokens, c, signal){
+  const p = c.provider;
   let res;
   try{
     if(p === 'claude'){
       res = await fetch('https://api.anthropic.com/v1/messages', {method:'POST', signal, headers:{'content-type':'application/json','x-api-key':c.claudeKey.trim(),'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'}, body:JSON.stringify({model:c.claudeModel.trim() || DEF.claudeModel, max_tokens:maxTokens, messages:[{role:'user', content:prompt}]})});
     }else{
       const m = encodeURIComponent(c.geminiModel.trim() || DEF.geminiModel);
-      res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(c.geminiKey.trim())}`, {method:'POST', signal, headers:{'content-type':'application/json'}, body:JSON.stringify({contents:[{role:'user', parts:[{text:prompt}]}], generationConfig:{responseMimeType:'application/json', maxOutputTokens:maxTokens * 2}})});
+      res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(c.geminiKey.trim())}`, {method:'POST', signal, headers:{'content-type':'application/json'}, body:JSON.stringify({contents:[{role:'user', parts:[{text:prompt}]}], generationConfig:{responseMimeType:'application/json', maxOutputTokens:Math.max(16384, maxTokens * 3), ...(geminiThinking ? {thinkingConfig:{thinkingLevel:'low'}} : {})}})});
     }
   }catch(e){
     if(e.name === 'AbortError') throw new AIError('Durduruldu.', 'abort');
     throw new AIError('Bağlantı kurulamadı. İnternetini kontrol et.', 'net');
   }
   let body = null; try{ body = await res.json() }catch(e){}
+  if(!res.ok && p !== 'claude' && geminiThinking && res.status === 400 && /thinking/i.test(body?.error?.message || '')){ geminiThinking = false; return send(prompt, maxTokens, c, signal) }
   if(!res.ok) throw httpErr(res.status, body, p);
   const text = p === 'claude'
     ? arr(body?.content).filter(x => x.type === 'text').map(x => x.text).join('')
     : arr(body?.candidates?.[0]?.content?.parts).map(x => x.text || '').join('');
+  const why = body?.candidates?.[0]?.finishReason || body?.stop_reason || '';
+  if(/MAX_TOKENS|max_tokens/.test(why)) throw new AIError('Yanıt uzunluk sınırına takıldı. Tekrar dene; sürerse Ayarlar → Gelişmiş\'ten daha güçlü bir model seç.', 'length');
   if(!text){
-    const why = body?.candidates?.[0]?.finishReason || body?.stop_reason || '';
     throw new AIError(/SAFETY|refusal/i.test(why) ? 'Yapay zekâ bu metni işlemeyi reddetti.' : 'Boş yanıt geldi, tekrar dene.', 'empty');
   }
   return text;
