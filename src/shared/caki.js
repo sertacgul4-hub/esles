@@ -115,6 +115,15 @@ document.addEventListener('DOMContentLoaded',()=>{
   $('#gear')?.addEventListener('click',openSettings);
   $$('[data-open-settings]').forEach(b=>b.addEventListener('click',openSettings));
   paintGear();
+  const mod=/Mac|iPhone|iPad/.test(navigator.platform)?'⌘':'Ctrl';
+  $$('[data-kbd]').forEach(e=>e.textContent=e.dataset.kbd.replace('Mod',mod));
+});
+/* klavye kısayolları */
+document.addEventListener('keydown',e=>{
+  const m=e.metaKey||e.ctrlKey;
+  if(m&&e.key==='Enter'){const b=$('[data-primary]');if(b&&!b.disabled){e.preventDefault();b.click()}}
+  else if(m&&e.key===','){e.preventDefault();if(!dlg.open)openSettings()}
+  else if(e.key==='Escape'&&!dlg.open){const s=$('[data-stop]');if(s&&!s.hidden){e.preventDefault();s.click()}}
 });
 
 window.Caki={$,$$,esc,st,chars,lines,words,ai:{json,call,ready,cfg,AIError},copy,openExt,openSettings};

@@ -1,4 +1,4 @@
-name: Sürüm
+name: Release
 
 on:
   push:
@@ -48,6 +48,25 @@ jobs:
             **Windows:** `-setup.exe` dosyasını indirip çalıştır.
 
             İlk sürümler Apple ve Microsoft tarafından imzalı değil; ilk açılışta uyarı çıkabilir. Ayrıntılar README'de.
+            Dosyaları doğrulamak için `SHA256SUMS.txt`.
+
+            **macOS (Apple Silicon):** download the `.dmg`. **Windows:** run the `-setup.exe`. Builds are not signed yet; see the README for the first-launch steps. Checksums: `SHA256SUMS.txt`.
           releaseDraft: false
           prerelease: false
           args: ${{ matrix.args }}
+
+  checksums:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: SHA-256 özetleri
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          V=$(node -p "require('./src-tauri/tauri.conf.json').version")
+          mkdir dl && cd dl
+          gh release download "v$V" --repo "$GITHUB_REPOSITORY" --pattern '*.dmg' --pattern '*.exe' --pattern '*.tar.gz'
+          sha256sum * > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+          gh release upload "v$V" SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --clobber

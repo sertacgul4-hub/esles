@@ -56,3 +56,4 @@ dialog::backdrop{background:rgba(8,20,36,.55)}
 .fld .meta a{cursor:pointer}
 details{margin-top:16px}
 summary{cursor:pointer;font-weight:600;font-size:14px}
+kbd{font:inherit}
