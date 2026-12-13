@@ -99,5 +99,5 @@ function ring(p, size = 120){
 const isTr = t => /[ğüşıöçĞÜŞİÖÇ]/.test(t) || /\b(ve|ile|için|uzman[ıi]|müdür|yönetici|sorumlusu|şirketi|a\.ş)\b/i.test(t);
 const upper = t => String(t || '').toLocaleUpperCase(isTr(t) ? 'tr' : 'en');
 
-self.Esles = {upper, $, $$, esc, arr, chars, words, store, cfg, saveCfg, hasKey, pname, ai:{call, json, AIError}, copy, ring, DEF};
+self.Esles = {upper, parseJSON, $, $$, esc, arr, chars, words, store, cfg, saveCfg, hasKey, pname, ai:{call, json, AIError}, copy, ring, DEF};
 })();

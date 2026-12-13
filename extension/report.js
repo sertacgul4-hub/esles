@@ -23,7 +23,24 @@ async function report(){
   $('#title').textContent = upper(/^https?:\/\//.test(j.title || '') ? 'Bağlantı (ilan metni yok)' : (j.title || 'İlan'));
   $('#co').textContent = upper(j.company || '');
   $('#meta').innerHTML = [esc(SITE[j.site] || ''), esc(date(e.at)), /^https:\/\//.test(j.url || '') ? `<a href="${esc(j.url)}" target="_blank" rel="noopener">İlanı aç ↗</a>` : ''].filter(Boolean).join(' · ');
-  const t = e.tailored;
+  const t = e.tailored, m = e.meta, sc = CV.score(r.gereksinimler);
+  const DUR = {var:['Var', 'var(--ok)'], kismen:['Kısmen', 'var(--or)'], yok:['Yok', 'var(--bad)']};
+  const reqTable = sc.rows.length ? `<div class="card" style="margin-top:18px" id="sartlar"><h3>İlanın şartları ve CV'ndeki karşılığı</h3>
+    <div class="scroll"><table class="rt"><thead><tr><th>Şart</th><th>Tür</th><th>CV'nde</th><th>Dayanak</th><th>Katkı</th></tr></thead><tbody>
+    ${sc.rows.map(x => `<tr><td>${esc(x.sart)}</td><td>${x.tur === 'zorunlu' ? '<b>Zorunlu</b> ×2' : 'Tercih ×1'}</td><td><b style="color:${DUR[x.durum][1]}">${DUR[x.durum][0]}</b></td><td class="mut">${esc(x.kanit || '—')}</td><td>${(x.w * x.v).toLocaleString('tr-TR')} / ${x.w}</td></tr>`).join('')}
+    </tbody></table></div>
+    <p class="sm" style="margin:12px 0 0"><b>Puan = 100 × ${sc.got.toLocaleString('tr-TR')} / ${sc.tot} = ${sc.puan}</b> · Zorunlu şartların ${sc.zorOk}/${sc.zor.length}'i tam karşılanıyor.</p></div>` : '';
+  const how = `<section class="card" style="margin-top:18px" id="nasil"><h3>Nasıl karşılaştırıldı</h3>
+    <ol class="how">
+     <li><b>İlan sayfadan okundu.</b> ${esc(SITE[j.site] || 'Sayfa')} · başlık: "${esc(j.title || '—')}" · şirket: "${esc(j.company || '—')}"${j.place ? ` · konum: "${esc(j.place)}"` : ''} · ilan metni: ${(m?.jobLen || (j.text || '').length).toLocaleString('tr-TR')} karakter. Eşleş internette araştırma yapmaz; yalnızca açık sayfadaki ilanı okur.</li>
+     <li><b>CV'nin metni eklendi.</b> ${m ? `${esc(m.cvFile || 'Kayıtlı CV')} · ${m.cvLen.toLocaleString('tr-TR')} karakter · ${esc(new Date(m.cvAt).toLocaleDateString('tr-TR'))} tarihli kayıt.` : 'Kayıtlı CV.'}</li>
+     <li><b>Kurallarla birlikte yapay zekâya gönderildi.</b> ${m ? `${m.provider === 'claude' ? 'Claude' : 'Gemini'} · model: ${esc(m.model)} · yanıt süresi: ${(m.ms / 1000).toLocaleString('tr-TR', {maximumFractionDigits:1})} sn.` : ''} Yapay zekâ ilanın şartlarını tek tek çıkardı, her birinin zorunlu mu tercih mi olduğunu ve CV'nde karşılığı olup olmadığını kanıtıyla yazdı.</li>
+     <li><b>Puanı eklenti hesapladı.</b> Zorunlu şart 2, tercih 1 ağırlık; CV'nde var 1, kısmen 0,5, yok 0 sayılır. Puan = 100 × (ağırlık × karşılık toplamı) / (ağırlık toplamı).${sc.rows.length ? '' : ' Bu karşılaştırma eski bir sürümle yapıldığı için puanı yapay zekâ vermişti.'}</li>
+    </ol>
+    <details style="margin-top:12px"><summary>Okunan ilan metni</summary><pre class="pre" id="jt"></pre></details>
+    <details style="margin-top:10px"><summary>Yapay zekâya verilen kurallar</summary><pre class="pre" id="rules"></pre></details>
+    <details style="margin-top:10px"><summary>Yapay zekânın ham yanıtı</summary><pre class="pre" id="raw"></pre></details>
+   </section>`;
   $('#main').innerHTML = `
    <div class="top2">
     <div class="scorebox">${ring(p, 130)}<p>${esc(r.karar || '')}</p></div>
@@ -31,16 +48,21 @@ async function report(){
      <div class="card" style="margin-top:${r.kritik ? 12 : 0}px"><h3>İlanda olup CV'nde olmayanlar</h3>${arr(r.eksik_kelimeler).length ? `<div class="chips">${arr(r.eksik_kelimeler).map(k => `<span class="chip">${esc(k)}</span>`).join('')}</div>` : '<p class="mut sm">Önemli bir eksik anahtar kelime yok.</p>'}</div>
     </div>
    </div>
-   <div class="cols">
+   ${''}<div class="cols">
     <div class="card"><h3><i class="dot" style="background:var(--ok)"></i>Olumlu yönler</h3><ul class="list">${arr(r.olumlu).map(x => `<li><b>${esc(x.baslik)}</b><span>${esc(x.kanit)}</span></li>`).join('') || '<li class="mut">—</li>'}</ul></div>
     <div class="card"><h3><i class="dot" style="background:var(--bad)"></i>Olumsuz yönler ve öneriler</h3><ul class="list">${arr(r.olumsuz).map(x => `<li><b>${esc(x.baslik)}</b><span>${esc(x.oneri)}</span></li>`).join('') || '<li class="mut">—</li>'}</ul></div>
    </div>
    <div class="card" style="margin-top:18px"><h3>Başvuru notu</h3><p class="note" id="note"></p><div class="row" style="margin-top:10px"><button class="btn ghost s" id="cp">Kopyala</button><span class="sm mut">${r.not ? chars(r.not) + ' karakter' : ''}</span></div></div>
    ${t ? `<div class="card cvwrap" style="margin-top:18px"><h3>Bu ilan için uyarladığın CV</h3><ul class="chg">${arr(t.chg).map(x => `<li>${esc(x)}</li>`).join('')}</ul>${arr(t.warns).map(w => `<div class="warnl">⚠ ${esc(w)}</div>`).join('')}<div class="row" style="margin:12px 0"><button class="btn or" id="pdf">PDF indir</button></div>${CV.html(t.cv)}</div>`
        : `<p class="sm mut" style="margin-top:18px">Bu ilan için henüz CV uyarlamadın. Panelde "CV'mi bu ilana uyarla"ya basabilirsin.</p>`}
-   <div class="card" style="margin-top:18px"><details><summary>Karşılaştırmada kullanılan ilan metni${j.text ? ` (${j.text.length} karakter)` : ''}</summary><p class="sm mut" style="margin:10px 0 6px">Eşleş bu metni sayfadan okudu ve CV'nle birlikte yapay zekâya gönderdi. Başka bir kaynağa bakmaz, internette araştırma yapmaz.</p><pre id="jt" style="white-space:pre-wrap;font:inherit;font-size:14px;background:var(--bg);border-radius:10px;padding:12px;margin:0;max-height:420px;overflow:auto"></pre></details></div>
+   ${reqTable}
+   ${how}
    <div class="row" style="margin-top:18px"><button class="btn ghost s" id="del">Bu karşılaştırmayı sil</button></div>`;
   $('#jt').textContent = j.text || 'Bu karşılaştırma eski bir sürümle yapıldı; ilan metni saklanmamış.';
+  $('#rules').textContent = CV.MATCH_RULES;
+  let rawTxt = m?.raw || ''; try{ rawTxt = JSON.stringify(Esles.parseJSON(rawTxt), null, 2) }catch(x){}
+  $('#raw').textContent = rawTxt || 'Bu karşılaştırma eski bir sürümle yapıldı; ham yanıt saklanmamış.';
+  if(location.hash === '#nasil') setTimeout(() => $('#nasil').scrollIntoView({behavior:'smooth'}), 50);
   $('#del').addEventListener('click', async ev => { const b = ev.currentTarget; if(b.dataset.sure !== '1'){ b.dataset.sure = '1'; b.textContent = 'Emin misin? Tekrar bas'; return } const c = await store.get('cache', {}); delete c[key]; await store.set('cache', c); location.href = 'report.html' });
   $('#note').textContent = r.not || '—';
   $('#cp').addEventListener('click', ev => copy(r.not || '', ev.currentTarget));

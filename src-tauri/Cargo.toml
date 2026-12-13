@@ -1,6 +1,6 @@
 [package]
 name = "esles"
-version = "0.2.3"
+version = "0.2.4"
 description = "Eşleş"
 authors = ["Sertaç Gül"]
 license = "MIT"

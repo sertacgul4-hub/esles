@@ -85,11 +85,16 @@ async function analyze(){
   const j = job; busy = 'match'; ac = new AbortController(); buttons();
   st('#jst', spin('CV\'nle karşılaştırılıyor…'));
   try{
-    const r = await ai.json(CV.matchPrompt(j, cv.raw), {signal:ac.signal});
+    const t0 = Date.now(), prompt = CV.matchPrompt(j, cv.raw);
+    const raw = await ai.call(prompt, {signal:ac.signal, maxTokens:6000});
+    const r = Esles.parseJSON(raw);
     if(r && r.ilan_yok) throw new ai.AIError('Okunan metin bir iş ilanı gibi görünmüyor, puan verilmedi. İlan sayfasının tamamen yüklendiğinden emin ol ya da ilan metnini elle yapıştır.');
-    if(!r || typeof r !== 'object' || !('puan' in r)) throw new ai.AIError('Yanıt beklenen biçimde gelmedi, tekrar dene.');
+    const sc = CV.score(r && r.gereksinimler);
+    if(!r || typeof r !== 'object' || (sc.puan == null && !('puan' in r))) throw new ai.AIError('Yanıt beklenen biçimde gelmedi, tekrar dene.');
+    if(sc.puan != null) r.puan = sc.puan;
+    const meta = {provider:C.provider, model:C.provider === 'claude' ? C.claudeModel : C.geminiModel, ms:Date.now() - t0, cvFile:cv.file || '', cvAt:cv.at, cvLen:cv.raw.length, jobLen:String(j.text).length, raw:String(raw).slice(0, 30000), v:chrome.runtime.getManifest().version};
     const cache = await store.get('cache', {});
-    cache[j.key] = {job:{title:j.title, company:j.company, place:j.place || '', site:j.site, url:j.url, text:String(j.text).slice(0, 12000)}, result:r, at:Date.now()};
+    cache[j.key] = {job:{title:j.title, company:j.company, place:j.place || '', site:j.site, url:j.url, text:String(j.text).slice(0, 15000)}, result:r, meta, at:Date.now()};
     const keys = Object.keys(cache).sort((a, b) => cache[b].at - cache[a].at); keys.slice(60).forEach(k => delete cache[k]);
     await store.set('cache', cache);
     if(job && job.key === j.key){ result = r; renderResult(); st('#jst', '') }
@@ -107,6 +112,9 @@ function renderResult(){
   const r = result, p = Math.max(0, Math.min(100, Math.round(+r.puan || 0)));
   $('#ring').innerHTML = ring(p, 104);
   $('#verdict').textContent = r.karar || '';
+  const sc = CV.score(r.gereksinimler);
+  $('#how').hidden = !sc.rows.length;
+  $('#howtx').textContent = sc.rows.length ? `${sc.rows.length} şart · zorunluların ${sc.zorOk}/${sc.zor.length}'i karşılanıyor` : '';
   $('#crit').hidden = !r.kritik; $('#crit').textContent = r.kritik ? 'Dikkat: ' + r.kritik : '';
   $('#pos').innerHTML = arr(r.olumlu).map(x => `<li>${esc(x.baslik)}</li>`).join('') || '<li class="mut">—</li>';
   $('#neg').innerHTML = arr(r.olumsuz).map(x => `<li><b>${esc(x.baslik)}</b><span>${esc(x.oneri)}</span></li>`).join('') || '<li class="mut">—</li>';
@@ -115,7 +123,8 @@ function renderResult(){
   $('#note').textContent = r.not || ''; $('#notelen').textContent = r.not ? chars(r.not) + ' karakter' : '';
   buttons();
 }
-function openReport(key){ if(key) chrome.tabs.create({url:chrome.runtime.getURL('report.html') + '?key=' + encodeURIComponent(key)}) }
+function openReport(key, h){ if(key) chrome.tabs.create({url:chrome.runtime.getURL('report.html') + '?key=' + encodeURIComponent(key) + (h ? '#' + h : '')}) }
+$('#howlink').addEventListener('click', e => { e.preventDefault(); openReport(job?.key, 'nasil') });
 $$('[data-report]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); openReport(job?.key) }));
 $('#hist').addEventListener('click', e => { const li = e.target.closest('li[data-k]'); if(li) openReport(li.dataset.k) });
 $('#cpnote').addEventListener('click', e => copy(result?.not || '', e.currentTarget));
