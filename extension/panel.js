@@ -15,7 +15,8 @@ async function loadState(){
 function openWelcome(h){ chrome.tabs.create({url:chrome.runtime.getURL('welcome.html') + (h ? '#' + h : '')}) }
 $('#settings').addEventListener('click', () => openWelcome(''));
 $$('[data-open]').forEach(b => b.addEventListener('click', () => openWelcome(b.dataset.open)));
-chrome.storage.onChanged.addListener(ch => { if(ch.ai || ch.cv){ failed = null; loadState().then(() => { if(ch.cv && ch.cv.oldValue?.raw !== ch.cv.newValue?.raw){ job = null; result = null; renderResult(); tick() } buttons() }) } if(ch.cache) renderHist() });
+chrome.storage.onChanged.addListener(ch => { if(ch.ai || ch.cv){ failed = null; $('#ver').textContent = 'v' + chrome.runtime.getManifest().version;
+loadState().then(() => { if(ch.cv && ch.cv.oldValue?.raw !== ch.cv.newValue?.raw){ job = null; result = null; renderResult(); tick() } buttons() }) } if(ch.cache) renderHist() });
 
 /* ---- sekmedeki ilanı oku ---- */
 async function activeTab(){
@@ -85,9 +86,10 @@ async function analyze(){
   st('#jst', spin('CV\'nle karşılaştırılıyor…'));
   try{
     const r = await ai.json(CV.matchPrompt(j, cv.raw), {signal:ac.signal});
+    if(r && r.ilan_yok) throw new ai.AIError('Okunan metin bir iş ilanı gibi görünmüyor, puan verilmedi. İlan sayfasının tamamen yüklendiğinden emin ol ya da ilan metnini elle yapıştır.');
     if(!r || typeof r !== 'object' || !('puan' in r)) throw new ai.AIError('Yanıt beklenen biçimde gelmedi, tekrar dene.');
     const cache = await store.get('cache', {});
-    cache[j.key] = {job:{title:j.title, company:j.company, site:j.site, url:j.url}, result:r, at:Date.now()};
+    cache[j.key] = {job:{title:j.title, company:j.company, place:j.place || '', site:j.site, url:j.url, text:String(j.text).slice(0, 12000)}, result:r, at:Date.now()};
     const keys = Object.keys(cache).sort((a, b) => cache[b].at - cache[a].at); keys.slice(60).forEach(k => delete cache[k]);
     await store.set('cache', cache);
     if(job && job.key === j.key){ result = r; renderResult(); st('#jst', '') }
@@ -122,8 +124,10 @@ $('#cpnote').addEventListener('click', e => copy(result?.not || '', e.currentTar
 $('#manualbtn').addEventListener('click', () => { $('#manual').hidden = !$('#manual').hidden; if(!$('#manual').hidden) $('#mtext').focus() });
 $('#mgo').addEventListener('click', async () => {
   const t = $('#mtext').value.trim();
-  if(t.length < 200){ st('#jst', 'İlan metni çok kısa görünüyor.', true); return }
-  manual = true; job = {ok:true, site:'manual', key:'manual:' + hash(t), url:'', title:(t.split('\n').find(x => x.trim()) || 'İlan').slice(0, 120), company:'', text:t, len:t.length};
+  const noUrl = t.replace(/https?:\/\/\S+/g, '').trim();
+  if(/^https?:\/\/\S+$/.test(t) || noUrl.length < 200 || Esles.words(noUrl) < 40){
+    st('#jst', /https?:\/\//.test(t) && noUrl.length < 200 ? 'Bu bir bağlantı, ilan metni değil. İlan sayfasını açman yeterli; panel ilanı kendisi okur. Okuyamazsa ilandaki "İş ilanı hakkında" metnini seçip buraya yapıştır.' : 'İlan metni çok kısa görünüyor. "İş ilanı hakkında" bölümünün tamamını yapıştır.', true); return }
+  manual = true; job = {ok:true, site:'manual', key:'manual:' + hash(t), url:'', title:(t.split('\n').map(x => x.trim()).find(x => x && !/^https?:\/\//.test(x)) || 'Elle yapıştırılan ilan').slice(0, 120), company:'', text:t, len:t.length};
   showJob(job); const cache = await store.get('cache', {}); result = cache[job.key]?.result || null; renderResult();
   $('#manual').hidden = true; if(!result) analyze();
 });
@@ -134,7 +138,7 @@ async function renderHist(){
   const cache = await store.get('cache', {});
   const list = Object.entries(cache).sort((a, b) => b[1].at - a[1].at).slice(0, 8);
   $('#histc').hidden = !list.length;
-  $('#hist').innerHTML = list.map(([k, v]) => { const p = Math.round(+v.result?.puan || 0); return `<li data-k="${esc(k)}" title="Tam raporu aç"><span>${esc(v.job.title || 'İlan')}${v.job.company ? ' · ' + esc(v.job.company) : ''}</span><span class="p" style="color:${p >= 70 ? 'var(--ok)' : p >= 50 ? 'var(--or)' : 'var(--bad)'}">${p}</span></li>` }).join('');
+  $('#hist').innerHTML = list.map(([k, v]) => { const p = Math.round(+v.result?.puan || 0); const t = /^https?:\/\//.test(v.job.title || '') ? 'Bağlantı (ilan metni yok)' : (v.job.title || 'İlan'); return `<li data-k="${esc(k)}" title="Tam raporu aç"><span><b style="display:block">${esc(Esles.upper(t))}</b><span class="mut" style="font-size:12px">${esc(Esles.upper(v.job.company || '')) || '&nbsp;'}</span></span><span class="p" style="color:${p >= 70 ? 'var(--ok)' : p >= 50 ? 'var(--or)' : 'var(--bad)'}">${p}</span></li>` }).join('');
 }
 
 /* ---- uyarlama ---- */
@@ -190,5 +194,6 @@ $('#pdf').addEventListener('click', () => {
 /* ---- başlat ---- */
 chrome.tabs.onActivated.addListener(() => { misses = 2; manual = false; tick() });
 chrome.tabs.onUpdated.addListener((id, info) => { if(info.url || info.status === 'complete'){ manual = false; tick() } });
+$('#ver').textContent = 'v' + chrome.runtime.getManifest().version;
 loadState().then(() => { tick(); renderHist(); setInterval(() => { if(document.visibilityState === 'visible') tick() }, 1500) });
 }

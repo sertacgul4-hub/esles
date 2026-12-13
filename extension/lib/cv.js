@@ -41,7 +41,8 @@ ${raw.slice(0, 20000)}
 const matchPrompt = (job, cvText) => `Sen deneyimli bir işe alım uzmanı ve kariyer koçusun. Aşağıdaki İŞ İLANI ile ADAYIN CV'sini karşılaştır.
 
 Kurallar:
-- Yalnızca CV'de gerçekten yazan bilgilere dayan. CV'de olmayan deneyim, araç, sayı ya da sertifika UYDURMA.
+- ÖNCE KONTROL ET: "İŞ İLANI" bölümü gerçek bir iş ilanı metni değilse (yalnızca bir bağlantı, menü yazıları, birkaç kelime ya da alakasız bir sayfa) tahmin YAPMA; yalnızca {"ilan_yok":true} döndür.
+- Yalnızca ilan metninde ve CV'de gerçekten yazan bilgilere dayan. CV'de olmayan deneyim, araç, sayı ya da sertifika UYDURMA; ilanda yazmayan bir şartı ilana mal etme.
 - "olumlu": ilandaki bir beklentiyi CV'deki somut bir kanıtla eşleştir (3-6 madde).
 - "olumsuz": ilanın isteyip CV'nin göstermediği ya da zayıf kaldığı noktalar (2-5 madde); "oneri" adayın dürüstçe yapabileceği bir şey olsun.
 - "eksik_kelimeler": ilanda geçip CV'de hiç geçmeyen anahtar kelimeler (en fazla 12).
