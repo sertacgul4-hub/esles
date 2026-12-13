@@ -2,7 +2,11 @@ name: Sürüm
 
 on:
   push:
-    tags: ['v*']
+    branches: [main]
+    paths:
+      - 'src-tauri/tauri.conf.json'
+      - '.github/workflows/release.yml'
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -37,8 +41,8 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
-          tagName: ${{ github.ref_name }}
-          releaseName: 'Eşleş ${{ github.ref_name }}'
+          tagName: v__VERSION__
+          releaseName: 'Eşleş v__VERSION__'
           releaseBody: |
             **Mac (Apple Silicon):** `.dmg` dosyasını indir, aç, uygulamayı Uygulamalar klasörüne sürükle.
             **Windows:** `-setup.exe` dosyasını indirip çalıştır.

@@ -42,7 +42,7 @@ npm ci
 npm run dev     # geliştirme penceresi
 npm run build   # kurulum dosyası
 ```
-Yeni sürüm: `src-tauri/tauri.conf.json` ve `package.json` içindeki sürümü artır, `git tag v0.2.0 && git push --tags`. GitHub Actions Mac ve Windows dosyalarını üretip Releases'e koyar.
+Yeni sürüm: `src-tauri/tauri.conf.json` ve `package.json` içindeki sürümü artırıp `main`'e gönder. GitHub Actions `v<sürüm>` etiketini ve sürümü oluşturur, Mac ve Windows dosyalarını Releases'e koyar. Actions sekmesinden **Run workflow** ile elle de başlatılabilir.
 
 ## Lisans
 MIT

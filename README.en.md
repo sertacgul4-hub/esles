@@ -36,7 +36,7 @@ npm ci
 npm run dev
 npm run build
 ```
-Release: bump the version in `src-tauri/tauri.conf.json` and `package.json`, then `git tag v0.2.0 && git push --tags`.
+Release: bump the version in `src-tauri/tauri.conf.json` and `package.json` and push to `main`; GitHub Actions creates the `v<version>` tag, the release and the Mac and Windows files.
 
 ## License
 MIT
