@@ -6,7 +6,7 @@
 
 <p align="center"><a href="https://sertacgul4-hub.github.io/esles/">Türkçe rehber</a> · <a href="https://sertacgul4-hub.github.io/esles/en/">English guide</a> · <a href="https://github.com/sertacgul4-hub/esles/releases/latest">Son sürüm</a> · <a href="SECURITY.md">Güvenlik</a> · <a href="README.md">README (English)</a></p>
 
-İş ilanını CV'nle karşılaştıran masaüstü uygulaması: uyum puanı, güçlü yönler, açıklar, CV maddeleri ve başvuru notu. Ücretsiz, açık kaynak ve yerel: metnin bir işlem başlatana kadar bilgisayarından çıkmaz, sonra yalnızca seçtiğin yapay zekâ sağlayıcısına gider.
+Chrome eklentisi ve masaüstü uygulaması: LinkedIn ve Kariyer.net ilanlarını CV'nle anında karşılaştırır, CV'ni ilana göre uyarlayıp yeni PDF hazırlar. Ücretsiz, açık kaynak ve yerel: metnin bir işlem başlatana kadar bilgisayarından çıkmaz, sonra yalnızca seçtiğin yapay zekâ sağlayıcısına gider.
 
 ## Eşleş iş başında
 
@@ -20,14 +20,28 @@
 <sub>Ekranlardaki veriler örnektir.</sub>
 
 ## Neler yapar
-- İlanı ve CV'ni yapıştır ya da PDF, Word veya metin dosyası olarak sürükle.
-- 0–100 arası uyum puanı ve net bir değerlendirme.
-- İlandaki beklentiyi CV'ndeki kanıtla eşleştiren güçlü yönler.
-- Açıklar ve her biri için dürüst bir öneri.
-- CV'ye doğrudan yapıştırılabilecek maddeler, eksik anahtar kelimeler ve başlık önerisi.
-- İlanın dilinde, 400 karakterin altında başvuru notu.
+- CV'ni bir kez ekle (PDF, Word ya da metin); bilgisayarında okunur ve hatırlanır.
+- LinkedIn ya da Kariyer.net'te bir ilan açınca yan panel ilanı kendisi okur ve CV'nle karşılaştırır; başka ilana geçince yenilenir.
+- 0–100 uyum puanı, olumlu ve olumsuz yönler, ilanda olup CV'nde olmayan anahtar kelimeler ve kısa başvuru notu.
+- CV'mi bu ilana uyarla: başlık, özet, madde sırası ve anahtar kelimeler ilana göre yeniden yazılır; yeni işveren, tarih ya da sayı eklenmez.
+- Uyarlanmış CV'de, orijinalde olmayan bir sayı ya da işveren adı çıkarsa uyarı verir.
+- Tek tıkla ATS uyumlu, metin tabanlı, Türkçe karakterli PDF indirir; Türkçe ya da İngilizce.
 
-## İndir ve kullan
+## Chrome eklentisi
+<table><tr>
+<td align="center"><img src="docs/media/ext-panel.png" width="280" alt="Yan panel"><br><sub>İlanın yanında açılan panel</sub></td>
+<td align="center"><img src="docs/media/ext-tailor.png" width="280" alt="Uyarlama"><br><sub>İlana göre uyarlanan CV</sub></td>
+<td align="center"><img src="docs/media/ext-pdf.png" width="280" alt="PDF"><br><sub>Başvuracağın PDF</sub></td>
+</tr></table>
+
+1. [Son sürüm](https://github.com/sertacgul4-hub/esles/releases/latest) sayfasından `Esles_Chrome_<sürüm>.zip`'i indir ve silmeyeceğin bir klasöre aç.
+2. `chrome://extensions` adresini aç (Edge: `edge://extensions`), **Geliştirici modu**'nu aç, **Paketlenmemiş öğe yükle**'ye bas ve o klasörü seç.
+3. Karşılama sayfası açılır: ücretsiz Gemini anahtarını (ya da Claude anahtarını) ve CV'ni ekle.
+4. Yapboz simgesinden Eşleş'i sabitle, LinkedIn ya da Kariyer.net'te bir ilan aç ve Eşleş simgesine tıkla.
+
+Eklenti yalnızca açık olan ilan sayfasını okur; ayarlardan izin vermedikçe yalnızca LinkedIn ve Kariyer.net'te çalışır. Güncelleme: yeni ZIP'i indir, klasörün içeriğini değiştir ve `chrome://extensions`'ta yenile düğmesine bas.
+
+## Masaüstü uygulaması
 - **macOS (Apple Silicon, macOS 11+):** [Son sürüm](https://github.com/sertacgul4-hub/esles/releases/latest) sayfasından `Esles_<sürüm>_aarch64.dmg`. Aç ve Eşleş'i Uygulamalar klasörüne sürükle.
 - **Windows (x64):** Aynı sayfadan `Esles_<sürüm>_x64-setup.exe`. Yalnızca senin kullanıcın için kurulur, yönetici izni gerekmez.
 - **İlk açılış:** **Ayarlar**'dan bir API anahtarı ekle. **Gemini** anahtarı [aistudio.google.com/apikey](https://aistudio.google.com/apikey) adresinden ücretsiz alınır ve ücretsiz kotası vardır; **Claude** anahtarı [console.anthropic.com](https://console.anthropic.com/settings/keys) adresinden alınır, kullandıkça ücretlendirilir. **Bağlantıyı dene** anahtarın çalışıp çalışmadığını hemen gösterir.

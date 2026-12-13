@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Eşleş</title>
+<link rel="stylesheet" href="style.css">
+<style>
+.job{display:flex;gap:10px;align-items:flex-start}
+.job .site{flex:none;font-size:11px;font-weight:700;padding:3px 8px;border-radius:6px;background:var(--soft);text-transform:uppercase;letter-spacing:.03em}
+.job b{display:block;font-size:15px;line-height:1.3}
+.score{display:flex;gap:14px;align-items:center}
+#ring{flex:none;width:104px}
+.score p{margin:0;font-size:14px}
+.crit{margin-top:10px;padding:9px 11px;border-radius:10px;background:var(--warn);font-size:13.5px}
+.note{white-space:pre-wrap;background:var(--bg);border-radius:10px;padding:10px;margin:8px 0 0;font-size:14px}
+.hist{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+.hist li{display:flex;gap:10px;align-items:center;justify-content:space-between;font-size:13px;padding:7px 10px;background:var(--bg);border-radius:9px}
+.hist .p{font-weight:800;min-width:30px;text-align:right}
+.chg{margin:0;padding-left:18px;font-size:13.5px}
+.chg li{margin:3px 0}
+.warnl{background:var(--warn);border-radius:10px;padding:9px 11px;font-size:13px;margin-top:10px}
+.pvw{max-height:460px;overflow:auto;border-radius:10px;background:var(--bg);padding:6px;margin-top:10px}
+.pvw .cvdoc{padding:16px;font-size:10.5px}
+.sticky{position:sticky;bottom:0;background:var(--bg);padding:10px 0 2px}
+</style>
+</head>
+<body>
+<div class="top"><div class="b"><img src="icons/icon48.png" alt="">Eşleş</div><button class="ib" id="settings">Ayarlar</button></div>
+<div class="wrap">
+
+ <!-- kurulum eksikleri -->
+ <div class="banner" id="nokey" hidden><p><b>Yapay zekâ anahtarı eksik.</b> Gemini anahtarı ücretsiz, iki dakikada alınır.</p><button class="btn or s" data-open="">Anahtar ekle</button></div>
+ <div class="banner" id="nocv" hidden><p><b>Önce CV'ni ekle.</b> Bir kez eklemen yeter.</p><button class="btn or s" data-open="cv">CV ekle</button></div>
+
+ <!-- ana görünüm -->
+ <div id="main">
+  <div class="card" id="jobcard">
+   <div class="job"><span class="site" id="site">—</span><div><b id="jtitle">İlan aranıyor…</b><span class="sm mut" id="jcomp"></span></div></div>
+   <p class="status" id="jst"></p>
+   <div class="row" style="margin-top:8px"><button class="btn or" id="go" hidden>Karşılaştır</button><button class="btn ghost s" id="again" hidden>Yeniden karşılaştır</button><button class="btn ghost s" id="stop" hidden>Durdur</button><button class="btn ghost s" id="manualbtn">İlanı elle yapıştır</button><button class="btn ghost s" id="permbtn" hidden>Bu sitede çalışsın</button></div>
+   <div id="manual" hidden style="margin-top:10px"><textarea id="mtext" placeholder="İlan metnini buraya yapıştır…"></textarea><div class="row" style="margin-top:8px"><button class="btn or s" id="mgo">Bu metinle karşılaştır</button></div></div>
+  </div>
+
+  <div id="res" hidden>
+   <div class="card"><div class="score"><div id="ring"></div><div><p id="verdict"></p></div></div><div class="crit" id="crit" hidden></div></div>
+   <div class="card"><h3><i class="dot" style="background:var(--ok)"></i>Olumlu yönler</h3><ul class="list" id="pos"></ul></div>
+   <div class="card"><h3><i class="dot" style="background:var(--bad)"></i>Olumsuz yönler</h3><ul class="list" id="neg"></ul></div>
+   <div class="card" id="kwc"><h3>İlanda olup CV'nde olmayanlar</h3><div class="chips" id="kw"></div></div>
+   <div class="card"><details><summary>Başvuru notu</summary><p class="note" id="note"></p><div class="row" style="margin-top:8px"><button class="btn ghost s" id="cpnote">Kopyala</button><span class="sm mut" id="notelen"></span></div></details></div>
+   <div class="sticky"><button class="btn or w" id="tailor">CV'mi bu ilana uyarla</button></div>
+  </div>
+
+  <div class="card" id="histc" hidden><h3>Son baktıkların</h3><ul class="hist" id="hist"></ul></div>
+ </div>
+
+ <!-- uyarlama görünümü -->
+ <div id="tv" hidden>
+  <button class="btn ghost s" id="back">← Karşılaştırmaya dön</button>
+  <div class="card" style="margin-top:10px">
+   <h3>CV'ni uyarla</h3>
+   <p class="sm mut" id="tjob"></p>
+   <label class="f">CV dili</label>
+   <div class="seg" id="lang"><button data-v="auto">İlanın dili</button><button data-v="tr">Türkçe</button><button data-v="en">İngilizce</button></div>
+   <label class="f" for="extra">Ek isteğin (isteğe bağlı)</label>
+   <input type="text" id="extra" placeholder="ör. özeti kısa tut, liderlik deneyimini öne çıkar">
+   <div class="row" style="margin-top:12px"><button class="btn or" id="tgo">Uyarla</button><button class="btn ghost s" id="tstop" hidden>Durdur</button></div>
+   <p class="status" id="tst"></p>
+  </div>
+  <div id="tout" hidden>
+   <div class="card"><h3>Neler değişti</h3><ul class="chg" id="chg"></ul><div id="warns"></div>
+    <div class="pvw" id="tpv"></div>
+   </div>
+   <div class="sticky"><div class="row"><button class="btn or" id="pdf" style="flex:1">PDF indir</button><button class="btn ghost" id="retry">Tekrar uyarla</button></div><p class="status" id="pst"></p></div>
+  </div>
+ </div>
+</div>
+<script src="vendor/jspdf.umd.min.js"></script>
+<script src="vendor/fonts.js"></script>
+<script src="lib/core.js"></script>
+<script src="lib/cv.js"></script>
+<script src="lib/extract.js"></script>
+<script src="panel.js"></script>
+</body>
+</html>

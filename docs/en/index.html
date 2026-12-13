@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Eşleş · Read the posting, add your CV, see where you stand.</title>
-<meta name="description" content="A desktop app that compares a job posting with your CV: match score, strengths, gaps, CV bullets and a short cover note.">
+<meta name="description" content="A Chrome extension and desktop app: compares LinkedIn and Kariyer.net job postings with your CV as you browse, then tailors your CV to the job as a new PDF.">
 <link rel="icon" href="../icon.png">
 <link rel="alternate" hreflang="tr" href="../">
 <style>
@@ -28,6 +28,7 @@ nav .r{display:flex;gap:16px;font-weight:600;font-size:15px}
 .dl{display:flex;flex-direction:column;justify-content:center;min-height:62px;padding:10px 20px;border-radius:14px;background:#0d2036;color:#fff;text-decoration:none;font-weight:700}
 .dl small{font-weight:500;opacity:.75;font-size:13px}
 .dl.alt{background:#fff;color:#0d2036}
+.dl.ext{background:#ff7a1a;color:#1a0d02}
 .rel{margin:14px 0 0;font-size:14px;color:#163452}
 .shot{align-self:end;margin-bottom:-60px}
 .shot img{display:block;width:100%;height:auto;border-radius:16px 16px 12px 12px;box-shadow:0 30px 70px rgba(6,20,40,.35)}
@@ -56,9 +57,10 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
  <div class="hero">
   <div>
    <h1>Read the posting, add your CV, see where you stand.</h1>
-   <p class="lead">A desktop app that compares a job posting with your CV: match score, strengths, gaps, CV bullets and a short cover note.</p>
+   <p class="lead">A Chrome extension and desktop app: compares LinkedIn and Kariyer.net job postings with your CV as you browse, then tailors your CV to the job as a new PDF.</p>
    <div class="dls">
     <a class="dl" id="mac" href="https://github.com/sertacgul4-hub/esles/releases/latest">Download for Mac<small>Apple Silicon · .dmg</small></a>
+    <a class="dl ext" id="ext" href="https://github.com/sertacgul4-hub/esles/releases/latest">Chrome extension<small>Chrome · Edge · .zip</small></a>
     <a class="dl alt" id="win" href="https://github.com/sertacgul4-hub/esles/releases/latest">Download for Windows<small>64-bit · setup .exe</small></a>
    </div>
    <p class="rel"><span id="ver">Loading release info…</span> · <a href="https://github.com/sertacgul4-hub/esles/releases">All releases and notes</a><br>Free and open source (MIT).</p>
@@ -68,7 +70,8 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
 </div></div>
 
 <main class="wrap">
- <section class="first"><h2>What it does</h2><ul class="feats"><li>Paste the posting and your CV, or drop a PDF, Word or text file.</li><li>A 0–100 match score with a plain verdict.</li><li>Strengths that tie each requirement to evidence in your CV.</li><li>Gaps, each with an honest suggestion.</li><li>Ready-to-paste CV bullets, missing keywords and a headline idea.</li><li>A cover note under 400 characters, in the posting&#x27;s language.</li></ul></section>
+ <section class="first"><h2>What it does</h2><ul class="feats"><li>Add your CV once (PDF, Word or text); it is read on your computer and remembered.</li><li>Open a job on LinkedIn or Kariyer.net and the side panel reads it and compares it with your CV; it refreshes when you move to another job.</li><li>A 0–100 match score, strengths and weaknesses, missing keywords and a short cover note.</li><li>Tailor my CV to this job: headline, summary, bullet order and keywords are rewritten for the role; no new employers, dates or numbers are added.</li><li>Warns if a tailored CV contains a number or employer that is not in your original CV.</li><li>One click to download an ATS-friendly, text-based PDF in Turkish or English.</li></ul></section>
+ <section><h2>Installing the Chrome extension</h2><ol class="steps"><li>Download <b>Esles_Chrome_….zip</b> from the latest release and unzip it into a folder you will keep.</li><li>Open <b>chrome://extensions</b> (Edge: edge://extensions) → turn on <b>Developer mode</b> → <b>Load unpacked</b> → pick the folder.</li><li>On the page that opens, add a free Gemini key and your CV.</li><li>Open a job on LinkedIn or Kariyer.net and click the Eşleş icon.</li></ol></section>
  <section><h2>How to use it</h2><ol class="steps"><li>Add a free Gemini key or a Claude key in Settings.</li><li>Paste the posting and your CV, or drop them as files.</li><li>Press Match; copy bullets and the note in one click.</li></ol></section>
  <section class="two">
   <div class="box"><h3>AI key</h3><p class="mut">The app runs with your own key, stored only on your computer.</p><p><b>Gemini</b>: free from <a href="https://aistudio.google.com/apikey">aistudio.google.com/apikey</a> with your Google account, with a free quota.</p><p><b>Claude</b>: from <a href="https://console.anthropic.com/settings/keys">console.anthropic.com</a>, pay as you go.</p></div>
@@ -87,6 +90,7 @@ fetch('https://api.github.com/repos/sertacgul4-hub/esles/releases/latest').then(
  const mac=find(/aarch64\.dmg$/i)||find(/\.dmg$/i),win=find(/setup\.exe$/i)||find(/\.exe$/i)||find(/\.msi$/i);
  if(mac)document.getElementById('mac').href=mac.browser_download_url;
  if(win)document.getElementById('win').href=win.browser_download_url;
+ const ext=find(/Chrome.*\.zip$/i),eb=document.getElementById('ext');if(ext&&eb)eb.href=ext.browser_download_url;
 }).catch(()=>{v.textContent='No release published yet. Coming soon.'});
 }
 </script>

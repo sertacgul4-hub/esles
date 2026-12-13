@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Eşleş · İlanı oku, CV&#x27;ni koy, nerede durduğunu gör.</title>
-<meta name="description" content="İş ilanını CV&#x27;nle karşılaştıran masaüstü uygulaması: uyum puanı, güçlü yönler, açıklar, CV maddeleri ve başvuru notu.">
+<meta name="description" content="Chrome eklentisi ve masaüstü uygulaması: LinkedIn ve Kariyer.net ilanlarını CV&#x27;nle anında karşılaştırır, CV&#x27;ni ilana göre uyarlayıp yeni PDF hazırlar.">
 <link rel="icon" href="icon.png">
 <link rel="alternate" hreflang="en" href="en/">
 <style>
@@ -28,6 +28,7 @@ nav .r{display:flex;gap:16px;font-weight:600;font-size:15px}
 .dl{display:flex;flex-direction:column;justify-content:center;min-height:62px;padding:10px 20px;border-radius:14px;background:#0d2036;color:#fff;text-decoration:none;font-weight:700}
 .dl small{font-weight:500;opacity:.75;font-size:13px}
 .dl.alt{background:#fff;color:#0d2036}
+.dl.ext{background:#ff7a1a;color:#1a0d02}
 .rel{margin:14px 0 0;font-size:14px;color:#163452}
 .shot{align-self:end;margin-bottom:-60px}
 .shot img{display:block;width:100%;height:auto;border-radius:16px 16px 12px 12px;box-shadow:0 30px 70px rgba(6,20,40,.35)}
@@ -56,9 +57,10 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
  <div class="hero">
   <div>
    <h1>İlanı oku, CV&#x27;ni koy, nerede durduğunu gör.</h1>
-   <p class="lead">İş ilanını CV&#x27;nle karşılaştıran masaüstü uygulaması: uyum puanı, güçlü yönler, açıklar, CV maddeleri ve başvuru notu.</p>
+   <p class="lead">Chrome eklentisi ve masaüstü uygulaması: LinkedIn ve Kariyer.net ilanlarını CV&#x27;nle anında karşılaştırır, CV&#x27;ni ilana göre uyarlayıp yeni PDF hazırlar.</p>
    <div class="dls">
     <a class="dl" id="mac" href="https://github.com/sertacgul4-hub/esles/releases/latest">Mac için indir<small>Apple Silicon · .dmg</small></a>
+    <a class="dl ext" id="ext" href="https://github.com/sertacgul4-hub/esles/releases/latest">Chrome eklentisi<small>Chrome · Edge · .zip</small></a>
     <a class="dl alt" id="win" href="https://github.com/sertacgul4-hub/esles/releases/latest">Windows için indir<small>64 bit · kurulum .exe</small></a>
    </div>
    <p class="rel"><span id="ver">Sürüm bilgisi yükleniyor…</span> · <a href="https://github.com/sertacgul4-hub/esles/releases">Tüm sürümler ve notlar</a><br>Ücretsiz ve açık kaynak (MIT).</p>
@@ -68,7 +70,8 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
 </div></div>
 
 <main class="wrap">
- <section class="first"><h2>Neler yapar</h2><ul class="feats"><li>İlanı ve CV&#x27;ni yapıştır ya da PDF, Word veya metin dosyası olarak sürükle.</li><li>0–100 arası uyum puanı ve net bir değerlendirme.</li><li>İlandaki beklentiyi CV&#x27;ndeki kanıtla eşleştiren güçlü yönler.</li><li>Açıklar ve her biri için dürüst bir öneri.</li><li>CV&#x27;ye doğrudan yapıştırılabilecek maddeler, eksik anahtar kelimeler ve başlık önerisi.</li><li>İlanın dilinde, 400 karakterin altında başvuru notu.</li></ul></section>
+ <section class="first"><h2>Neler yapar</h2><ul class="feats"><li>CV&#x27;ni bir kez ekle (PDF, Word ya da metin); bilgisayarında okunur ve hatırlanır.</li><li>LinkedIn ya da Kariyer.net&#x27;te bir ilan açınca yan panel ilanı kendisi okur ve CV&#x27;nle karşılaştırır; başka ilana geçince yenilenir.</li><li>0–100 uyum puanı, olumlu ve olumsuz yönler, ilanda olup CV&#x27;nde olmayan anahtar kelimeler ve kısa başvuru notu.</li><li>CV&#x27;mi bu ilana uyarla: başlık, özet, madde sırası ve anahtar kelimeler ilana göre yeniden yazılır; yeni işveren, tarih ya da sayı eklenmez.</li><li>Uyarlanmış CV&#x27;de, orijinalde olmayan bir sayı ya da işveren adı çıkarsa uyarı verir.</li><li>Tek tıkla ATS uyumlu, metin tabanlı, Türkçe karakterli PDF indirir; Türkçe ya da İngilizce.</li></ul></section>
+ <section><h2>Chrome eklentisi nasıl kurulur</h2><ol class="steps"><li>Son sürümden <b>Esles_Chrome_….zip</b>'i indir, silmeyeceğin bir klasöre aç.</li><li><b>chrome://extensions</b> (Edge: edge://extensions) → <b>Geliştirici modu</b>'nu aç → <b>Paketlenmemiş öğe yükle</b> → klasörü seç.</li><li>Açılan sayfada ücretsiz Gemini anahtarını ve CV'ni ekle.</li><li>LinkedIn ya da Kariyer.net'te bir ilan aç, Eşleş simgesine tıkla.</li></ol></section>
  <section><h2>Nasıl kullanılır</h2><ol class="steps"><li>Ayarlar&#x27;dan ücretsiz bir Gemini anahtarı ya da Claude anahtarı ekle.</li><li>İlanı ve CV&#x27;ni yapıştır ya da dosya olarak sürükle.</li><li>&quot;Eşleştir&quot;e bas; maddeleri ve notu tek tıkla kopyala.</li></ol></section>
  <section class="two">
   <div class="box"><h3>Yapay zekâ anahtarı</h3><p class="mut">Uygulama senin anahtarınla çalışır; anahtar yalnızca bilgisayarında saklanır.</p><p><b>Gemini</b>: Google hesabınla <a href="https://aistudio.google.com/apikey">aistudio.google.com/apikey</a> adresinden ücretsiz alınır, ücretsiz kotası vardır.</p><p><b>Claude</b>: <a href="https://console.anthropic.com/settings/keys">console.anthropic.com</a> adresinden alınır, kullandıkça ücretlendirilir.</p></div>
@@ -87,6 +90,7 @@ fetch('https://api.github.com/repos/sertacgul4-hub/esles/releases/latest').then(
  const mac=find(/aarch64\.dmg$/i)||find(/\.dmg$/i),win=find(/setup\.exe$/i)||find(/\.exe$/i)||find(/\.msi$/i);
  if(mac)document.getElementById('mac').href=mac.browser_download_url;
  if(win)document.getElementById('win').href=win.browser_download_url;
+ const ext=find(/Chrome.*\.zip$/i),eb=document.getElementById('ext');if(ext&&eb)eb.href=ext.browser_download_url;
 }).catch(()=>{v.textContent='Henüz yayınlanmış sürüm yok. Yakında burada.'});
 }
 </script>

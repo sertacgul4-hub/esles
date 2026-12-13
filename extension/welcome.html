@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Eşleş · Kurulum ve ayarlar</title>
+<link rel="stylesheet" href="style.css">
+<style>
+body{font-size:16px}
+.hero{background:var(--sky);color:#0d2036}
+.hero .in{max-width:980px;margin:0 auto;padding:30px 20px 26px;display:flex;gap:18px;align-items:center}
+.hero img{width:64px;height:64px;border-radius:16px}
+.hero h1{font-size:clamp(28px,4vw,40px);font-weight:800}
+.hero p{margin:6px 0 0;color:#163452}
+main{max-width:980px;margin:0 auto;padding:22px 20px 60px}
+.step{background:var(--card);border-radius:18px;padding:22px;margin-bottom:18px;display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px}
+.num{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--sky);color:#0d2036;font-weight:800}
+.num.ok{background:var(--ok);color:#fff}
+.step h2{font-size:21px;margin:6px 0 4px}
+.drop{border:2px dashed var(--line);border-radius:14px;padding:22px;text-align:center;margin-top:12px}
+.drop.on{border-color:var(--sky);background:var(--soft)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:16px;margin-top:14px}
+.two textarea{min-height:420px;font-size:14px}
+.pv{max-height:560px;overflow:auto;border-radius:10px;background:var(--bg);padding:8px}
+.saved{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:var(--soft);border-radius:12px;padding:12px 14px;margin-top:12px}
+.how{margin:8px 0 0;padding-left:20px}
+.how li{margin:6px 0}
+.tog{display:flex;gap:10px;align-items:flex-start;margin-top:12px}
+.tog input{width:20px;height:20px;margin-top:2px}
+</style>
+</head>
+<body>
+<div class="hero"><div class="in"><img src="icons/icon128.png" alt=""><div><h1>Eşleş'e hoş geldin</h1><p>CV'ni bir kez ekle; iş ilanlarına bakarken Eşleş yanında karşılaştırsın.</p></div></div></div>
+<main>
+
+<section class="step" id="s1">
+ <div class="num" id="n1">1</div>
+ <div>
+  <h2>Yapay zekâ anahtarı</h2>
+  <p class="mut">Anahtar yalnızca bu tarayıcıda saklanır ve sadece seçtiğin sağlayıcıya gönderilir.</p>
+  <label class="f">Sağlayıcı</label>
+  <div class="seg" id="prov"><button data-v="gemini">Gemini · ücretsiz kota</button><button data-v="claude">Claude · kullandıkça öde</button></div>
+  <div data-p="gemini"><label class="f" for="gk">Gemini API anahtarı</label><input id="gk" type="password" autocomplete="off" spellcheck="false" placeholder="AIza…"><p class="sm mut">Google hesabınla ücretsiz al: <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> → <b>Create API key</b> → kopyala, buraya yapıştır.</p></div>
+  <div data-p="claude"><label class="f" for="ck">Claude API anahtarı</label><input id="ck" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-…"><p class="sm mut">Anahtar ve kredi: <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com</a></p></div>
+  <details style="margin-top:10px"><summary>Gelişmiş: model adları</summary>
+   <label class="f" for="gm">Gemini modeli</label><input id="gm" type="text" spellcheck="false">
+   <label class="f" for="cm">Claude modeli</label><input id="cm" type="text" spellcheck="false">
+  </details>
+  <div class="row" style="margin-top:14px"><button class="btn or" id="ksave">Kaydet ve dene</button></div>
+  <p class="status" id="kst"></p>
+ </div>
+</section>
+
+<section class="step" id="s2">
+ <div class="num" id="n2">2</div>
+ <div>
+  <h2>CV'n</h2>
+  <p class="mut">PDF, Word ya da metin dosyanı ekle. Dosya bu bilgisayarda okunur; çözümleme için metin yalnızca seçtiğin sağlayıcıya gider.</p>
+  <div class="saved" id="saved" hidden><span id="savedtx"></span><div class="row"><button class="btn ghost s" id="redo">Değiştir</button><button class="btn ghost s" id="dlorig">PDF önizlemesi indir</button></div></div>
+  <div id="up">
+   <div class="drop" id="drop"><p style="margin:0 0 10px"><b>CV dosyanı buraya sürükle</b> ya da</p><label class="btn ghost s" style="display:inline-flex;align-items:center;position:relative;overflow:hidden">Dosya seç<input type="file" id="file" accept=".pdf,.docx,.txt,.md" style="position:absolute;inset:0;opacity:0;cursor:pointer"></label><p class="sm mut" id="fst" style="margin:10px 0 0"></p></div>
+  </div>
+  <div class="two" id="edit" hidden>
+   <div><label class="f" for="raw">Okunan metin (gerekirse düzelt)</label><textarea id="raw" spellcheck="false"></textarea></div>
+   <div><label class="f">Çözümlenmiş CV</label><div class="pv" id="pv"><p class="mut sm" style="padding:10px">"Çözümle ve kaydet"e bastığında CV'nin düzenli hali burada görünür. Uyarlanmış PDF'ler bu düzende hazırlanır.</p></div></div>
+  </div>
+  <div class="row" style="margin-top:12px" id="parserow" hidden><button class="btn or" id="parse">Çözümle ve kaydet</button><span class="sm mut">Yaklaşık 10–20 saniye.</span></div>
+  <p class="status" id="cst"></p>
+ </div>
+</section>
+
+<section class="step" id="s3">
+ <div class="num" id="n3">3</div>
+ <div>
+  <h2>Kullanmaya başla</h2>
+  <ol class="how">
+   <li>Tarayıcının sağ üstündeki yapboz simgesinden <b>Eşleş</b>'i sabitle (raptiye).</li>
+   <li><b>LinkedIn</b> ya da <b>Kariyer.net</b>'te bir iş ilanı aç ve Eşleş simgesine tıkla. Yan panel açılır.</li>
+   <li>Panel ilanı okur ve CV'nle karşılaştırır: puan, olumlu ve olumsuz yönler. Başka ilana geçtiğinde kendini yeniler.</li>
+   <li>Beğendiğin ilanda <b>CV'mi bu ilana uyarla</b>'ya bas, değişiklikleri kontrol et, <b>PDF indir</b> ve başvur.</li>
+  </ol>
+  <label class="tog"><input type="checkbox" id="auto"><span><b>İlan açılınca otomatik karşılaştır</b><br><span class="sm mut">Kapalıysa panelde "Karşılaştır" düğmesine basarsın. Her karşılaştırma bir istek harcar; aynı ilan için sonuç saklanır.</span></span></label>
+  <div class="row" style="margin-top:14px"><button class="btn ghost s" id="perm">Diğer iş sitelerinde de çalışsın</button><span class="sm mut" id="permst"></span></div>
+  <div class="row" style="margin-top:18px"><button class="btn ghost s" id="wipe">Tüm verilerimi sil</button><span class="sm mut" id="wipest"></span></div>
+ </div>
+</section>
+</main>
+<script src="vendor/pdf.min.js"></script>
+<script src="vendor/mammoth.browser.min.js"></script>
+<script src="vendor/jspdf.umd.min.js"></script>
+<script src="vendor/fonts.js"></script>
+<script src="lib/core.js"></script>
+<script src="lib/cv.js"></script>
+<script src="welcome.js"></script>
+</body>
+</html>

@@ -1,7 +1,7 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "Esles",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "identifier": "com.sertacgul.esles",
   "build": {
     "frontendDist": "../src"
@@ -31,7 +31,7 @@
       "nsis"
     ],
     "category": "Productivity",
-    "shortDescription": "İş ilanını CV'nle karşılaştıran masaüstü uygulaması: uyum puanı, güçlü yönler, açıklar, CV maddeleri ve başvuru notu.",
+    "shortDescription": "Chrome eklentisi ve masaüstü uygulaması: LinkedIn ve Kariyer.net ilanlarını CV'nle anında karşılaştırır, CV'ni ilana gör",
     "copyright": "© 2026 Sertaç Gül, MIT",
     "icon": [
       "icons/32x32.png",

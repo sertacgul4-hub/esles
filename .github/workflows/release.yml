@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - 'src-tauri/tauri.conf.json'
+      - 'extension/manifest.json'
       - '.github/workflows/release.yml'
   workflow_dispatch:
 
@@ -63,10 +64,12 @@ jobs:
       - name: SHA-256 özetleri
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          EXT_NAME: Esles
         run: |
           V=$(node -p "require('./src-tauri/tauri.conf.json').version")
           mkdir dl && cd dl
           gh release download "v$V" --repo "$GITHUB_REPOSITORY" --pattern '*.dmg' --pattern '*.exe' --pattern '*.tar.gz'
+          if [ -d ../extension ]; then (cd ../extension && zip -qr "../dl/${EXT_NAME}_Chrome_$V.zip" .); gh release upload "v$V" "${EXT_NAME}_Chrome_$V.zip" --repo "$GITHUB_REPOSITORY" --clobber; fi
           sha256sum * > SHA256SUMS.txt
           cat SHA256SUMS.txt
           gh release upload "v$V" SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --clobber

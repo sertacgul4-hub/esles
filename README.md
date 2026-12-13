@@ -6,7 +6,7 @@
 
 <p align="center"><a href="https://sertacgul4-hub.github.io/esles/en/">English guide</a> · <a href="https://sertacgul4-hub.github.io/esles/">Türkçe rehber</a> · <a href="https://github.com/sertacgul4-hub/esles/releases/latest">Latest release</a> · <a href="SECURITY.md">Security</a> · <a href="README.tr.md">README (Türkçe)</a></p>
 
-A desktop app that compares a job posting with your CV: match score, strengths, gaps, CV bullets and a short cover note. Free, open source and local-first: your text stays on your computer until you start an action, and then goes only to the AI provider you picked.
+A Chrome extension and desktop app: compares LinkedIn and Kariyer.net job postings with your CV as you browse, then tailors your CV to the job as a new PDF. Free, open source and local-first: your text stays on your computer until you start an action, and then goes only to the AI provider you picked.
 
 ## See Eşleş in action
 
@@ -20,14 +20,28 @@ A desktop app that compares a job posting with your CV: match score, strengths, 
 <sub>Screens show sample data.</sub>
 
 ## What it does
-- Paste the posting and your CV, or drop a PDF, Word or text file.
-- A 0–100 match score with a plain verdict.
-- Strengths that tie each requirement to evidence in your CV.
-- Gaps, each with an honest suggestion.
-- Ready-to-paste CV bullets, missing keywords and a headline idea.
-- A cover note under 400 characters, in the posting's language.
+- Add your CV once (PDF, Word or text); it is read on your computer and remembered.
+- Open a job on LinkedIn or Kariyer.net and the side panel reads it and compares it with your CV; it refreshes when you move to another job.
+- A 0–100 match score, strengths and weaknesses, missing keywords and a short cover note.
+- Tailor my CV to this job: headline, summary, bullet order and keywords are rewritten for the role; no new employers, dates or numbers are added.
+- Warns if a tailored CV contains a number or employer that is not in your original CV.
+- One click to download an ATS-friendly, text-based PDF in Turkish or English.
 
-## Download and use
+## Chrome extension
+<table><tr>
+<td align="center"><img src="docs/media/ext-panel.png" width="280" alt="Side panel"><br><sub>Side panel on a job posting</sub></td>
+<td align="center"><img src="docs/media/ext-tailor.png" width="280" alt="Tailor"><br><sub>CV tailored to the job</sub></td>
+<td align="center"><img src="docs/media/ext-pdf.png" width="280" alt="PDF"><br><sub>The PDF you apply with</sub></td>
+</tr></table>
+
+1. Download `Esles_Chrome_<version>.zip` from [the latest release](https://github.com/sertacgul4-hub/esles/releases/latest) and unzip it into a folder you will keep.
+2. Open `chrome://extensions` (Edge: `edge://extensions`), turn on **Developer mode**, click **Load unpacked** and pick that folder.
+3. The welcome page opens: add a free Gemini key (or a Claude key) and your CV.
+4. Pin Eşleş from the puzzle icon, open a job on LinkedIn or Kariyer.net and click the Eşleş icon.
+
+The extension reads only the job page you have open, only on LinkedIn and Kariyer.net unless you allow other sites in its settings. Updating: download the new ZIP, replace the folder's contents and press the reload button on `chrome://extensions`.
+
+## Desktop app
 - **macOS (Apple Silicon, macOS 11+):** `Esles_<version>_aarch64.dmg` from [the latest release](https://github.com/sertacgul4-hub/esles/releases/latest). Open it and drag Eşleş to Applications.
 - **Windows (x64):** `Esles_<version>_x64-setup.exe` from the same page. It installs for the current user, no admin rights needed.
 - **First run:** open **Settings** and add an API key. A **Gemini** key is free at [aistudio.google.com/apikey](https://aistudio.google.com/apikey) and comes with a free quota; a **Claude** key from [console.anthropic.com](https://console.anthropic.com/settings/keys) is pay-as-you-go. **Test connection** tells you at once whether it works.
