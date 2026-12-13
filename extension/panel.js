@@ -39,8 +39,9 @@ async function readJob(){
 }
 function showJob(j, msg){
   $('#site').textContent = j ? SITE[j.site] || 'Site' : '—';
-  $('#jtitle').textContent = j ? (j.title || 'İlan') : msg;
-  $('#jcomp').textContent = j ? [j.company, j.place].filter(Boolean).join(' · ') : '';
+  $('#jtitle').textContent = j ? Esles.upper(j.title || 'İlan') : msg;
+  $('#jcomp').textContent = j ? Esles.upper(j.company || '') : '';
+  $('#jplace').textContent = j ? j.place || '' : '';
 }
 function buttons(){
   const ready = !!(job && cv && hasKey(C));
@@ -105,13 +106,16 @@ function renderResult(){
   $('#ring').innerHTML = ring(p, 104);
   $('#verdict').textContent = r.karar || '';
   $('#crit').hidden = !r.kritik; $('#crit').textContent = r.kritik ? 'Dikkat: ' + r.kritik : '';
-  $('#pos').innerHTML = arr(r.olumlu).map(x => `<li><b>${esc(x.baslik)}</b><span>${esc(x.kanit)}</span></li>`).join('') || '<li class="mut">—</li>';
+  $('#pos').innerHTML = arr(r.olumlu).map(x => `<li>${esc(x.baslik)}</li>`).join('') || '<li class="mut">—</li>';
   $('#neg').innerHTML = arr(r.olumsuz).map(x => `<li><b>${esc(x.baslik)}</b><span>${esc(x.oneri)}</span></li>`).join('') || '<li class="mut">—</li>';
   $('#kwc').hidden = !arr(r.eksik_kelimeler).length;
   $('#kw').innerHTML = arr(r.eksik_kelimeler).map(k => `<span class="chip">${esc(k)}</span>`).join('');
   $('#note').textContent = r.not || ''; $('#notelen').textContent = r.not ? chars(r.not) + ' karakter' : '';
   buttons();
 }
+function openReport(key){ if(key) chrome.tabs.create({url:chrome.runtime.getURL('report.html') + '?key=' + encodeURIComponent(key)}) }
+$$('[data-report]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); openReport(job?.key) }));
+$('#hist').addEventListener('click', e => { const li = e.target.closest('li[data-k]'); if(li) openReport(li.dataset.k) });
 $('#cpnote').addEventListener('click', e => copy(result?.not || '', e.currentTarget));
 
 /* ---- elle yapıştır ve izin ---- */
@@ -130,7 +134,7 @@ async function renderHist(){
   const cache = await store.get('cache', {});
   const list = Object.entries(cache).sort((a, b) => b[1].at - a[1].at).slice(0, 8);
   $('#histc').hidden = !list.length;
-  $('#hist').innerHTML = list.map(([k, v]) => { const p = Math.round(+v.result?.puan || 0); return `<li><span>${esc(v.job.title || 'İlan')}${v.job.company ? ' · ' + esc(v.job.company) : ''}</span><span class="p" style="color:${p >= 70 ? 'var(--ok)' : p >= 50 ? 'var(--or)' : 'var(--bad)'}">${p}</span></li>` }).join('');
+  $('#hist').innerHTML = list.map(([k, v]) => { const p = Math.round(+v.result?.puan || 0); return `<li data-k="${esc(k)}" title="Tam raporu aç"><span>${esc(v.job.title || 'İlan')}${v.job.company ? ' · ' + esc(v.job.company) : ''}</span><span class="p" style="color:${p >= 70 ? 'var(--ok)' : p >= 50 ? 'var(--or)' : 'var(--bad)'}">${p}</span></li>` }).join('');
 }
 
 /* ---- uyarlama ---- */

@@ -8,7 +8,16 @@
 <style>
 .job{display:flex;gap:10px;align-items:flex-start}
 .job .site{flex:none;font-size:11px;font-weight:700;padding:3px 8px;border-radius:6px;background:var(--soft)}
-.job b{display:block;font-size:15px;line-height:1.3}
+.job b{display:block;font-size:17px;font-weight:800;line-height:1.25;letter-spacing:.01em}
+.job .co{display:block;margin-top:3px;font-size:13.5px;font-weight:700;color:light-dark(#1d6596,#7cc7f0);letter-spacing:.02em}
+.job .pl{display:block;font-size:12.5px;color:var(--mut)}
+.more{display:inline-block;margin-top:10px;font-size:13.5px;font-weight:600;color:light-dark(#1d6596,#7cc7f0);text-decoration:none}
+.more:hover{text-decoration:underline}
+.titles{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.titles li{padding:7px 10px;border-radius:9px;background:var(--bg);font-size:14px;font-weight:600}
+.titles li::before{content:"✓ ";color:var(--ok)}
+.hist li{cursor:pointer}
+.hist li:hover{background:var(--soft)}
 .score{display:flex;gap:14px;align-items:center}
 #ring{flex:none;width:104px}
 .score p{margin:0;font-size:14px}
@@ -36,7 +45,7 @@
  <!-- ana görünüm -->
  <div id="main">
   <div class="card" id="jobcard">
-   <div class="job"><span class="site" id="site">—</span><div><b id="jtitle">İlan aranıyor…</b><span class="sm mut" id="jcomp"></span></div></div>
+   <div class="job"><span class="site" id="site">—</span><div><b id="jtitle">İlan aranıyor…</b><span class="co" id="jcomp"></span><span class="pl" id="jplace"></span></div></div>
    <p class="status" id="jst"></p>
    <div class="row" style="margin-top:8px"><button class="btn or" id="go" hidden>Karşılaştır</button><button class="btn ghost s" id="again" hidden>Yeniden karşılaştır</button><button class="btn ghost s" id="stop" hidden>Durdur</button><button class="btn ghost s" id="manualbtn">İlanı elle yapıştır</button><button class="btn ghost s" id="permbtn" hidden>Bu sitede çalışsın</button></div>
    <div id="manual" hidden style="margin-top:10px"><textarea id="mtext" placeholder="İlan metnini buraya yapıştır…"></textarea><div class="row" style="margin-top:8px"><button class="btn or s" id="mgo">Bu metinle karşılaştır</button></div></div>
@@ -44,7 +53,7 @@
 
   <div id="res" hidden>
    <div class="card"><div class="score"><div id="ring"></div><div><p id="verdict"></p></div></div><div class="crit" id="crit" hidden></div></div>
-   <div class="card"><h3><i class="dot" style="background:var(--ok)"></i>Olumlu yönler</h3><ul class="list" id="pos"></ul></div>
+   <div class="card"><h3><i class="dot" style="background:var(--ok)"></i>Olumlu yönler</h3><ul class="titles" id="pos"></ul><a class="more" href="#" data-report>Detaylar için tam rapora git →</a></div>
    <div class="card"><h3><i class="dot" style="background:var(--bad)"></i>Olumsuz yönler</h3><ul class="list" id="neg"></ul></div>
    <div class="card" id="kwc"><h3>İlanda olup CV'nde olmayanlar</h3><div class="chips" id="kw"></div></div>
    <div class="card"><details><summary>Başvuru notu</summary><p class="note" id="note"></p><div class="row" style="margin-top:8px"><button class="btn ghost s" id="cpnote">Kopyala</button><span class="sm mut" id="notelen"></span></div></details></div>

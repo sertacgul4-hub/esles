@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Eşleş: İlan ve CV eşleştirici",
   "short_name": "Eşleş",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "LinkedIn ve Kariyer.net ilanlarını CV'nle anında karşılaştırır; CV'ni ilana göre uyarlayıp yeni PDF hazırlar.",
   "icons": {
     "16": "icons/icon16.png",

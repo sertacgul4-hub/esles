@@ -95,5 +95,9 @@ function ring(p, size = 120){
   return `<svg class="ring" width="${size}" height="${size}" viewBox="0 0 120 120" role="img" aria-label="Uyum puanı ${p}"><circle cx="60" cy="60" r="52" fill="none" stroke="currentColor" stroke-opacity=".15" stroke-width="12"/><circle cx="60" cy="60" r="52" fill="none" stroke="${col}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${c * p / 100} ${c}" transform="rotate(-90 60 60)"/><text x="60" y="72" text-anchor="middle">${p}</text></svg>`;
 }
 
-self.Esles = {$, $$, esc, arr, chars, words, store, cfg, saveCfg, hasKey, pname, ai:{call, json, AIError}, copy, ring, DEF};
+/* büyük harf: Türkçe metinde Türkçe kural (i→İ), diğerlerinde İngilizce (i→I) */
+const isTr = t => /[ğüşıöçĞÜŞİÖÇ]/.test(t) || /\b(ve|ile|için|uzman[ıi]|müdür|yönetici|sorumlusu|şirketi|a\.ş)\b/i.test(t);
+const upper = t => String(t || '').toLocaleUpperCase(isTr(t) ? 'tr' : 'en');
+
+self.Esles = {upper, $, $$, esc, arr, chars, words, store, cfg, saveCfg, hasKey, pname, ai:{call, json, AIError}, copy, ring, DEF};
 })();

@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Eşleş · Tam rapor</title>
+<link rel="stylesheet" href="style.css">
+<style>
+body{font-size:16px}
+.hero{background:var(--sky);color:#0d2036}
+.hero .in{max-width:1040px;margin:0 auto;padding:26px 20px 24px}
+.hero .bar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}
+.hero .brand{display:flex;gap:10px;align-items:center;font-weight:800;font-size:18px;text-decoration:none}
+.hero .brand img{width:30px;height:30px;border-radius:8px}
+.hero h1{font-size:clamp(26px,3.6vw,40px);font-weight:800;letter-spacing:.005em}
+.hero .co{margin:8px 0 0;font-size:18px;font-weight:700;letter-spacing:.02em}
+.hero .meta{margin:6px 0 0;font-size:14px;color:#163452}
+.hero .meta a{font-weight:600}
+main{max-width:1040px;margin:0 auto;padding:22px 20px 60px}
+.top2{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:720px){.top2{grid-template-columns:minmax(0,1fr)}}
+.scorebox{background:var(--ink);color:var(--bg);border-radius:18px;padding:22px;display:grid;justify-items:start;gap:10px}
+.scorebox p{margin:0;font-size:15px;opacity:.92}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:18px;margin-top:18px}
+.card h3{font-size:17px}
+.list li{font-size:15px}
+.list span{font-size:14px}
+.crit{padding:10px 12px;border-radius:10px;background:var(--warn);font-size:14px}
+.note{white-space:pre-wrap;background:var(--bg);border-radius:10px;padding:12px;margin:0}
+.hist{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.hist a{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:12px 14px;background:var(--card);border-radius:12px;text-decoration:none}
+.hist a:hover{background:var(--soft)}
+.hist b{display:block}
+.hist .p{font-weight:800;font-size:20px}
+.cvwrap{max-width:760px}
+.chg{margin:0;padding-left:20px}
+.warnl{background:var(--warn);border-radius:10px;padding:9px 11px;font-size:14px;margin-top:10px}
+</style>
+</head>
+<body>
+<div class="hero"><div class="in">
+ <div class="bar"><a class="brand" href="report.html"><img src="icons/icon48.png" alt="">Eşleş · Tam rapor</a><a class="btn ghost s" href="report.html" style="border-color:#0d2036;color:#0d2036;text-decoration:none;display:inline-flex;align-items:center">Tüm karşılaştırmalar</a></div>
+ <h1 id="title">Rapor yükleniyor…</h1>
+ <p class="co" id="co"></p>
+ <p class="meta" id="meta"></p>
+</div></div>
+<main id="main"></main>
+<script src="vendor/jspdf.umd.min.js"></script>
+<script src="vendor/fonts.js"></script>
+<script src="lib/core.js"></script>
+<script src="lib/cv.js"></script>
+<script src="report.js"></script>
+</body>
+</html>
