@@ -42,15 +42,20 @@ const MATCH_RULES = `Sen deneyimli bir işe alım uzmanısın. Aşağıdaki İŞ
 
 ADIMLAR:
 1. ÖNCE KONTROL ET: "İŞ İLANI" bölümü gerçek bir iş ilanı metni değilse (yalnızca bir bağlantı, menü yazıları, birkaç kelime ya da alakasız bir sayfa) tahmin YAPMA; yalnızca {"ilan_yok":true} döndür.
-2. İlanın adaydan beklediği her şartı ayrı ayrı çıkar (5-15 şart): deneyim süresi ve alanı, sektör, eğitim, beceriler, araçlar, dil, sorumluluklar. Şirket tanıtımı şart değildir.
+2. İlanın adaydan beklediği her şartı ayrı ayrı çıkar (5-15 şart). İlanın tamamını oku: aranan nitelikler, sorumluluklar ("Key Responsibilities", "Görevler"), beklenen beceriler ve araçlar. Şirket tanıtımı şart değildir. Her şart için ilandaki ilgili ifadeyi "ilan_ifadesi" alanına kısa alıntı olarak yaz (en fazla 20 kelime, ilanın dilinde).
 3. Her şartın türünü belirle: ilan açıkça istiyorsa ("aranan nitelikler", "must", "required", "en az", "olmalı") "zorunlu"; "tercihen", "nice to have", "artı" gibi ise "tercih". Emin değilsen sorumluluklar ve beceriler "zorunlu", geri kalanı "tercih".
-4. Her şart için CV'de karşılığını ara ve durumunu yaz: "var" (CV açıkça gösteriyor), "kismen" (benzer ya da daha az), "yok" (CV'de hiç karşılığı yok). "kanit" alanına CV'deki dayanağı kısa yaz; "yok" ise boş bırak.
+4. ANLAMA GÖRE EŞLEŞTİR, kelimeye göre değil. CV'de aynı kelimenin geçmesi gerekmez:
+   - Eş anlamlıları ve Türkçe-İngilizce karşılıkları aynı say (ör. "paydaş yönetimi" = "stakeholder management", "yol haritası" = "roadmap", "satış analizi" ≈ "gelir ve dönüşüm analizi").
+   - Sonuçlardan çıkan becerileri say (ör. "aylık müşteri kazanımını 10 katına çıkardı" → büyüme ve veri odaklı karar verme deneyimi).
+   - Başka sektörde ya da daha küçük ölçekte yapılmış aynı işi "kismen" say (aktarılabilir deneyim). Aynı alanda açıkça yapılmışsa "var".
+   - Ama her eşleşme CV'deki somut bir ifadeye dayanmalı. Dayanağı olmayan varsayım yapma; sektöre ya da ürüne özgü bilgi (ör. kumaş, denim, ilaç mevzuatı) CV'de yoksa "yok" de.
+   Her şart için: "durum" ("var", "kismen", "yok"); "kanit" (CV'deki ilgili ifade, kısa alıntı; "yok" ise boş); "yorum" (bu durumu neden verdiğini anlatan tek cümle, Türkçe).
 5. Yalnızca ilan metninde ve CV'de gerçekten yazan bilgilere dayan. CV'de olmayan deneyim, araç, sayı ya da sertifika UYDURMA; ilanda yazmayan bir şartı ilana mal etme.
 6. Özetle: "olumlu" (3-6 madde, kısa başlık + kanıt), "olumsuz" (2-5 madde, kısa başlık + dürüstçe yapılabilecek öneri), "eksik_kelimeler" (ilanda geçip CV'de geçmeyen anahtar kelimeler, en fazla 12), "kritik" (CV'de hiç karşılığı olmayan zorunlu şart varsa tek cümle, yoksa boş), "karar" (1-2 cümle), "not" (ilanın dilinde, en fazla 380 karakter, samimi başvuru notu), "ilan_dili" ("tr" ya da "en").
 7. Puanı SEN hesaplama; eklenti şartlardan hesaplar. Tüm açıklamalar Türkçe.
 
 Yalnızca şu JSON biçiminde yanıt ver:
-{"gereksinimler":[{"sart":"","tur":"zorunlu","durum":"var","kanit":""}],"karar":"","kritik":"","olumlu":[{"baslik":"","kanit":""}],"olumsuz":[{"baslik":"","oneri":""}],"eksik_kelimeler":[""],"not":"","ilan_dili":"tr"}`;
+{"gereksinimler":[{"sart":"","ilan_ifadesi":"","tur":"zorunlu","durum":"var","kanit":"","yorum":""}],"karar":"","kritik":"","olumlu":[{"baslik":"","kanit":""}],"olumsuz":[{"baslik":"","oneri":""}],"eksik_kelimeler":[""],"not":"","ilan_dili":"tr"}`;
 
 const matchPrompt = (job, cvText) => `${MATCH_RULES}
 
