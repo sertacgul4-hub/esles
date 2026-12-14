@@ -7,7 +7,7 @@ const st = (sel, t, err) => { const e = $(sel); e.className = 'status' + (err ? 
 function paintProv(){ $$('#prov button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === prov)); $$('[data-p]').forEach(f => f.hidden = f.dataset.p !== prov) }
 async function loadKey(showForm){
   const c = await cfg(), ok = hasKey(c); prov = c.provider;
-  $('#gk').value = c.geminiKey; $('#ck').value = c.claudeKey; setSel('#gm', c.geminiModel || DEF.geminiModel); setSel('#cm', c.claudeModel || DEF.claudeModel); $('#auto').checked = c.auto !== false;
+  $('#gk').value = c.geminiKey; $('#ck').value = c.claudeKey; setSel('#gm', c.geminiModel || DEF.geminiModel); setSel('#cm', c.claudeModel || DEF.claudeModel); $('#auto').checked = !!c.auto;
   paintProv();
   $('#n1').classList.toggle('ok', ok); $('#n1').textContent = ok ? '✓' : '1';
   $('#kdonetx').textContent = `${pname(c.provider)} anahtarın kayıtlı`;
@@ -26,7 +26,7 @@ $('#ksave').addEventListener('click', async () => {
   catch(e){ st('#kst', e.code === 'key' ? 'Bu anahtar çalışmadı. Doğru kopyaladığından emin ol.' : e.message, true); if(e.code !== 'key') await saveCfg(c) }
   finally{ btn.disabled = false }
 });
-$('#auto').addEventListener('change', async () => { const c = await cfg(); c.auto = $('#auto').checked; await saveCfg(c) });
+$('#auto').addEventListener('change', async () => { const c = await cfg(); c.auto = $('#auto').checked; c.autoChosen = true; await saveCfg(c) });
 
 /* ---------- 2. CV ---------- */
 let fileName = '', ac = null, timer = null;

@@ -63,6 +63,7 @@ async function tick(){
       job = j; result = null; out = null; showJob(job); st('#jst', '');
       const cache = await store.get('cache', {});
       if(cache[job.key]){ result = cache[job.key].result; st('#jst', 'Bu ilana daha önce baktın; kayıtlı sonuç gösteriliyor.') }
+      else if(!C.auto && cv && hasKey(C)) st('#jst', 'CV\'nle karşılaştırmak için "Karşılaştır"a bas.');
       renderResult();
     }else if(j.len > job.len){ job = j; showJob(job) }
     if(sig === lastSig && !result && !busy && C.auto && failed !== job.key && cv && hasKey(C)) analyze();

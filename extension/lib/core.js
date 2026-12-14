@@ -15,11 +15,13 @@ const store = {
 };
 
 /* ---- ayarlar ---- */
-const DEF = {provider:'gemini', geminiKey:'', claudeKey:'', geminiModel:'gemini-flash-latest', claudeModel:'claude-haiku-5-5', auto:true};
+const DEF = {provider:'gemini', geminiKey:'', claudeKey:'', geminiModel:'gemini-flash-latest', claudeModel:'claude-haiku-5-5', auto:false};
 async function cfg(){
   const c = {...DEF, ...(await store.get('ai', {}))};
   // Claude henüz bağlanmamışsa eski varsayılanı (Sonnet) yeni varsayılana (Haiku) çevir
   if(!c.claudeKey && c.claudeModel === 'claude-sonnet-5-5') c.claudeModel = DEF.claudeModel;
+  // 1.0.3'ten itibaren karşılaştırma düğmeyle başlar; otomatik yalnızca kullanıcı açıkça açtıysa
+  if(!c.autoChosen) c.auto = false;
   return c;
 }
 async function saveCfg(c){ await store.set('ai', c) }
