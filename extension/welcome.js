@@ -87,10 +87,7 @@ $('#parse').addEventListener('click', () => { fileName = ''; tickTime(); save($(
 $('#bprev').addEventListener('click', () => { const pv = $('#pv'); pv.hidden = !pv.hidden; $('#bprev span').textContent = pv.hidden ? 'Önizle' : 'Önizlemeyi kapat' });
 $('#dlorig').addEventListener('click', async () => { const cv = await store.get('cv'); if(cv?.data) CV.download(CV.pdf(cv.data), CV.fileName(cv.data)) });
 
-/* ---------- 3. izinler ve veriler ---------- */
-const ALL = {origins:['https://*/*']};
-async function paintPerm(){ const has = await chrome.permissions.contains(ALL); $('#perm span').textContent = has ? 'Yalnızca LinkedIn ve Kariyer.net' : 'Tüm iş sitelerinde çalış'; $('#permst').textContent = has ? 'Şu an açtığın her sitedeki ilanı okuyabilir.' : 'Şu an yalnızca LinkedIn ve Kariyer.net.' }
-$('#perm').addEventListener('click', async () => { const has = await chrome.permissions.contains(ALL); try{ has ? await chrome.permissions.remove(ALL) : await chrome.permissions.request(ALL) }catch(e){} paintPerm() });
+/* ---------- 3. veriler ---------- */
 $('#wipe').addEventListener('click', async () => {
   const b = $('#wipe');
   if(b.dataset.sure !== '1'){ b.dataset.sure = '1'; $('#wipe span').textContent = 'Emin misin? Tekrar bas'; return }
@@ -99,7 +96,7 @@ $('#wipe').addEventListener('click', async () => {
 });
 
 chrome.storage.onChanged.addListener(ch => { if(ch.ai && $('#kform').hidden) loadKey(false) });
-loadKey(false); showCV(); paintPerm();
+loadKey(false); showCV();
 if(location.hash === '#cv') $('#s2').scrollIntoView();
 
 // listede olmayan eski/özel bir model adı kayıtlıysa onu da seçenek olarak göster

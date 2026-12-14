@@ -74,6 +74,7 @@ Uygulama `src/` içinde düz HTML, CSS ve JavaScript'tir (çatı yok, derleme ad
 - API anahtarın, ayarların ve metinlerin yalnızca bilgisayarındaki uygulama deposunda saklanır.
 - Metin yalnızca işlem düğmesine bastığında ve yalnızca seçtiğin sağlayıcıya (Google ya da Anthropic) HTTPS ile gider. O istek için sağlayıcının kendi veri politikası geçerlidir.
 - Uygulama kendini güncellemez. Yeni sürümler [Releases](https://github.com/sertacgul4-hub/esles/releases) ve [indirme sayfası](https://sertacgul4-hub.github.io/esles/)'nda yayınlanır.
+- Ayrıntılar: [gizlilik politikası](https://sertacgul4-hub.github.io/esles/privacy.html). Gemini'nin ücretsiz katmanında Google gönderilen metni ürünlerini geliştirmek için kullanabilir. Destek: sertac.gul4@gmail.com
 
 ## Kardeş uygulama
 [Kısalt](https://github.com/sertacgul4-hub/kisalt) metni karakter sınırına sığdırır.

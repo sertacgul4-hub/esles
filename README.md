@@ -74,6 +74,7 @@ The app is plain HTML, CSS and JavaScript in `src/` (no framework, no build step
 - Your API key, settings and texts are stored only in the app's local storage on your computer.
 - Text leaves your computer only when you press the action button, and only to the provider you selected (Google or Anthropic) over HTTPS. Their own data policies apply to that request.
 - The app does not update itself. New versions appear on the [Releases](https://github.com/sertacgul4-hub/esles/releases) page and the [download page](https://sertacgul4-hub.github.io/esles/en/).
+- Full details: [privacy policy](https://sertacgul4-hub.github.io/esles/en/privacy.html). On the free Gemini tier, Google may use submitted text to improve its products. Support: sertac.gul4@gmail.com
 
 ## Sister app
 [Kısalt](https://github.com/sertacgul4-hub/kisalt) fits text into a character limit.

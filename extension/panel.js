@@ -5,6 +5,7 @@ const testTab = +new URLSearchParams(location.search).get('tab') || null;   // t
 let C = null, cv = null, job = null, result = null, busy = false, lastSig = '', misses = 0, failed = null, ac = null, tac = null, out = null, lang = 'auto', manual = false;
 
 const hash = s => { let h = 0; for(let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36) };
+const busyMsg = sel => (n, who) => st(sel, spin(`${who} şu an yoğun, tekrar deniyorum (${n}. deneme)…`));
 const st = (sel, html, err) => { const e = $(sel); e.className = 'status' + (err ? ' err' : ''); e.innerHTML = html };
 const spin = t => `<span class="spin"></span>${esc(t)}`;
 
@@ -54,7 +55,6 @@ function buttons(){
 async function tick(){
   if(busy === 'tailor') return;
   const r = await readJob();
-  $('#permbtn').hidden = r.state !== 'noperm';
   if(manual) return;
   if(r.state === 'ok'){
     misses = 0;
@@ -69,8 +69,8 @@ async function tick(){
     lastSig = sig;
   }else if(++misses >= 2){
     if(job && job.site !== 'manual'){ job = null; result = null; renderResult() }
-    showJob(null, r.state === 'noperm' ? 'Bu sayfayı okuma iznim yok' : r.state === 'nojob' ? 'Bu sayfada ilan bulamadım' : 'Bir iş ilanı aç');
-    st('#jst', r.state === 'noperm' ? 'LinkedIn ve Kariyer.net dışında çalışmam için "Bu sitede çalışsın"a bas ya da ilanı elle yapıştır.'
+    showJob(null, r.state === 'noperm' ? 'Bu site desteklenmiyor' : r.state === 'nojob' ? 'Bu sayfada ilan bulamadım' : 'Bir iş ilanı aç');
+    st('#jst', r.state === 'noperm' ? 'Eşleş şimdilik LinkedIn ve Kariyer.net ilanlarını okuyor. Bu ilanı karşılaştırmak için metnini "İlanı elle yapıştır" ile ekleyebilirsin.'
       : r.state === 'nojob' ? 'İlan sayfasının tamamen yüklendiğinden emin ol, ilan metnini seçip bekle ya da elle yapıştır.'
       : 'LinkedIn ya da Kariyer.net\'te bir ilan açtığında burada görünecek.');
   }
@@ -86,7 +86,7 @@ async function analyze(){
   st('#jst', spin('CV\'nle karşılaştırılıyor…'));
   try{
     const t0 = Date.now(), prompt = CV.matchPrompt(j, cv.raw);
-    const raw = await ai.call(prompt, {signal:ac.signal, maxTokens:6000});
+    const raw = await ai.call(prompt, {signal:ac.signal, maxTokens:6000, onRetry:busyMsg('#jst')});
     const r = Esles.parseJSON(raw);
     if(r && r.ilan_yok) throw new ai.AIError('Okunan metin bir iş ilanı gibi görünmüyor, puan verilmedi. İlan sayfasının tamamen yüklendiğinden emin ol ya da ilan metnini elle yapıştır.');
     const sc = CV.score(r && r.gereksinimler);
@@ -140,7 +140,6 @@ $('#mgo').addEventListener('click', async () => {
   showJob(job); const cache = await store.get('cache', {}); result = cache[job.key]?.result || null; renderResult();
   $('#manual').hidden = true; if(!result) analyze();
 });
-$('#permbtn').addEventListener('click', async () => { try{ if(await chrome.permissions.request({origins:['https://*/*']})){ misses = 0; tick() } }catch(e){} });
 
 /* ---- geçmiş ---- */
 async function renderHist(){
@@ -170,11 +169,11 @@ async function tailor(){
   try{
     if(!cv.data){
       st('#tst', spin('Önce CV\'n çözümleniyor…'));
-      const data = await ai.json(CV.parsePrompt(cv.raw), {maxTokens:8000, signal:tac.signal});
+      const data = await ai.json(CV.parsePrompt(cv.raw), {maxTokens:8000, signal:tac.signal, onRetry:busyMsg('#tst')});
       cv = {...cv, data}; await store.set('cv', cv);
     }
     st('#tst', spin('CV\'n bu ilana göre uyarlanıyor… (20–40 sn)'));
-    const r = await ai.json(CV.tailorPrompt(j, cv.data, lang, $('#extra').value.trim()), {maxTokens:9000, signal:tac.signal});
+    const r = await ai.json(CV.tailorPrompt(j, cv.data, lang, $('#extra').value.trim()), {maxTokens:9000, signal:tac.signal, onRetry:busyMsg('#tst')});
     const c = r && r.cv;
     if(!c || !(c.ad || arr(c.deneyim).length)) throw new ai.AIError('Uyarlanmış CV beklenen biçimde gelmedi, tekrar dene.');
     c.dil = lang !== 'auto' ? lang : (c.dil || result?.ilan_dili || cv.data.dil || 'tr');

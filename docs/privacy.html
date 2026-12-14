@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Eşleş gizlilik politikası</title>
+<link rel="icon" href="icon.png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f2f7fb,#0b1726);--card:light-dark(#fff,#11233a);--ink:light-dark(#10223a,#e6f0fa);--mut:light-dark(#4f6379,#9db1c7);--line:light-dark(#d6e3ee,#24405c)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 system-ui,-apple-system,"Segoe UI",Inter,Roboto,sans-serif}
+.top{background:#4fb3e8;color:#0d2036}
+.wrap{max-width:760px;margin:0 auto;padding:0 20px}
+nav{display:flex;justify-content:space-between;align-items:center;padding:18px 0;gap:12px;font-weight:600;font-size:15px}
+nav .b{display:flex;gap:10px;align-items:center;font-weight:800;font-size:20px;text-decoration:none}
+nav img{width:34px;height:34px;border-radius:9px}
+h1{font-size:clamp(30px,5vw,42px);line-height:1.1;margin:10px 0 6px;letter-spacing:-.015em}
+.date{margin:0;padding-bottom:28px;color:#163452}
+a{color:inherit}
+section{background:var(--card);border-radius:14px;padding:18px 22px;margin:16px 0}
+h2{font-size:21px;margin:0 0 6px}
+p{margin:8px 0}
+footer{padding:24px 0 40px;color:var(--mut);font-size:15px}
+</style>
+</head>
+<body>
+<div class="top"><div class="wrap">
+ <nav><a class="b" href="./"><img src="icon.png" alt="">Eşleş</a><a href="en/privacy.html">English</a></nav>
+ <h1>Eşleş gizlilik politikası</h1>
+ <p class="date">Son güncelleme: 14 Aralık 2026</p>
+</div></div>
+<main class="wrap"><section><h2>Kısaca</h2><p>Eşleş bir Chrome eklentisidir ve kendi sunucusu yoktur. CV'n, API anahtarın ve karşılaştırma sonuçların yalnızca senin tarayıcında saklanır.</p><p>Karşılaştırma ve CV uyarlama için CV metnin ve ilan metni, <b>senin seçtiğin</b> yapay zekâ hizmetine (Google Gemini ya da Anthropic Claude) <b>senin anahtarınla</b> doğrudan gönderilir. Eşleş bu verileri başka hiç kimseye göndermez, satmaz, reklam ya da analiz için kullanmaz.</p></section><section><h2>Hangi verileri işliyoruz</h2><p><b>CV'n:</b> Yüklediğin dosyanın metni ve bu metinden çıkarılan bölümler (ad, iletişim bilgileri, deneyim, eğitim, yetenekler). Dosya tarayıcında okunur; dosyanın kendisi hiçbir yere yüklenmez.</p><p><b>API anahtarın:</b> Gemini ya da Claude anahtarın ve model seçimin.</p><p><b>İlan bilgileri:</b> Yan paneli açtığında, açık olan LinkedIn ya da Kariyer.net ilan sayfasındaki başlık, şirket, konum ve ilan metni. Eşleş başka sitelerdeki sayfaları okumaz.</p><p><b>Sonuçlar:</b> Puan, şart tablosu, olumlu ve olumsuz yönler, uyarladığın CV'ler ve son 60 karşılaştırmanın listesi.</p></section><section><h2>Nerede saklanıyor</h2><p>Hepsi tarayıcının eklenti deposunda (chrome.storage.local), yalnızca bu bilgisayarda ve bu tarayıcı profilinde durur. Eşleş'in bir hesabı, bulut kaydı ya da veritabanı yoktur.</p></section><section><h2>Kime gönderiliyor</h2><p>Yalnızca seçtiğin yapay zekâ hizmetine, yalnızca sen bir işlem başlattığında: CV'ni kaydederken, bir ilanı karşılaştırırken ve CV'ni uyarlarken. İstek, tarayıcından doğrudan hizmete gider; arada Eşleş'e ait bir sunucu yoktur.</p><p><b>Google Gemini:</b> Gemini API'nin <b>ücretsiz katmanında</b> Google, gönderilen içeriği ve yanıtları kendi ürünlerini geliştirmek için kullanabilir ve bu içerik insan değerlendiriciler tarafından okunabilir. Google bu katmanda kişisel ya da hassas bilgi gönderilmemesini öneriyor. Ücretli katmanda içerik ürün geliştirmede kullanılmaz. Ayrıntı: <a href="https://ai.google.dev/gemini-api/terms">Gemini API kullanım koşulları</a>. CV'n kişisel bilgi içerdiği için ücretli bir Gemini hesabı ya da Claude kullanmanı öneririz; ücretsiz katmanı kullanacaksan CV'ndeki telefon ve adres gibi bilgileri çıkarabilirsin.</p><p><b>Anthropic Claude:</b> İstekler Anthropic'in API koşullarına tabidir. Ayrıntı: <a href="https://www.anthropic.com/legal/privacy">Anthropic gizlilik politikası</a>.</p><p>Bu hizmetlerin verini nasıl işlediğinden Eşleş sorumlu değildir; anahtarı oluştururken kabul ettiğin koşullar geçerlidir.</p></section><section><h2>Kullanmadıklarımız</h2><p>Çerez, analiz aracı, reklam, takip kodu ya da hata raporlama servisi yok. Eşleş kullanımını ölçmez, verini satmaz, devretmez, iş araman dışında hiçbir amaçla kullanmaz.</p></section><section><h2>Verilerini silmek</h2><p>Kurulum sayfasındaki <b>"Verilerimi sil"</b> düğmesi CV'ni, anahtarını ve tüm karşılaştırmaları siler. Tam rapor sayfasından tek bir karşılaştırmayı da silebilirsin. Eklentiyi kaldırdığında tarayıcı tüm Eşleş verilerini siler.</p></section><section><h2>İzinler neden gerekli</h2><p><b>Yan panel (sidePanel):</b> Sonuçları ilanın yanında göstermek için.</p><p><b>Depolama (storage):</b> CV'ni, ayarlarını ve sonuçlarını tarayıcında saklamak için.</p><p><b>Betik çalıştırma (scripting):</b> Açık ilan sayfasından ilan metnini okumak için; sayfada hiçbir şeyi değiştirmez.</p><p><b>linkedin.com ve kariyer.net:</b> Yalnızca bu iki sitedeki ilan sayfalarını okumak için.</p><p><b>generativelanguage.googleapis.com ve api.anthropic.com:</b> Seçtiğin yapay zekâya istek göndermek için.</p></section><section><h2>Değişiklikler ve iletişim</h2><p>Bu politika değişirse yeni hali bu sayfada yayımlanır ve tarihi güncellenir; veri kullanımını genişleten bir değişiklik olursa eklentinin sürüm notunda da yazılır.</p><p>Soruların için: <a href="mailto:sertac.gul4@gmail.com">sertac.gul4@gmail.com</a>. Kaynak kodu açıktır: <a href="https://github.com/sertacgul4-hub/esles">github.com/sertacgul4-hub/esles</a>.</p></section></main>
+<footer class="wrap"><a href="./">Eşleş ana sayfası</a> · <a href="mailto:sertac.gul4@gmail.com">sertac.gul4@gmail.com</a></footer>
+</body>
+</html>

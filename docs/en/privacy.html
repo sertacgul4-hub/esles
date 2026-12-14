@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Eşleş privacy policy</title>
+<link rel="icon" href="../icon.png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f2f7fb,#0b1726);--card:light-dark(#fff,#11233a);--ink:light-dark(#10223a,#e6f0fa);--mut:light-dark(#4f6379,#9db1c7);--line:light-dark(#d6e3ee,#24405c)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 system-ui,-apple-system,"Segoe UI",Inter,Roboto,sans-serif}
+.top{background:#4fb3e8;color:#0d2036}
+.wrap{max-width:760px;margin:0 auto;padding:0 20px}
+nav{display:flex;justify-content:space-between;align-items:center;padding:18px 0;gap:12px;font-weight:600;font-size:15px}
+nav .b{display:flex;gap:10px;align-items:center;font-weight:800;font-size:20px;text-decoration:none}
+nav img{width:34px;height:34px;border-radius:9px}
+h1{font-size:clamp(30px,5vw,42px);line-height:1.1;margin:10px 0 6px;letter-spacing:-.015em}
+.date{margin:0;padding-bottom:28px;color:#163452}
+a{color:inherit}
+section{background:var(--card);border-radius:14px;padding:18px 22px;margin:16px 0}
+h2{font-size:21px;margin:0 0 6px}
+p{margin:8px 0}
+footer{padding:24px 0 40px;color:var(--mut);font-size:15px}
+</style>
+</head>
+<body>
+<div class="top"><div class="wrap">
+ <nav><a class="b" href="./"><img src="../icon.png" alt="">Eşleş</a><a href="../privacy.html">Türkçe</a></nav>
+ <h1>Eşleş privacy policy</h1>
+ <p class="date">Last updated: 14 December 2026</p>
+</div></div>
+<main class="wrap"><section><h2>In short</h2><p>Eşleş is a Chrome extension with no server of its own. Your CV, your API key and your results are stored only in your browser.</p><p>To compare a job and tailor your CV, your CV text and the job text are sent directly to the AI service <b>you choose</b> (Google Gemini or Anthropic Claude), using <b>your own key</b>. Eşleş sends this data to no one else, never sells it and never uses it for ads or analytics.</p></section><section><h2>What data we handle</h2><p><b>Your CV:</b> the text of the file you upload and the sections extracted from it (name, contact details, experience, education, skills). The file is read in your browser; the file itself is never uploaded anywhere.</p><p><b>Your API key:</b> your Gemini or Claude key and model choice.</p><p><b>Job details:</b> when you open the side panel, the title, company, location and description of the open LinkedIn or Kariyer.net job page. Eşleş does not read pages on other sites.</p><p><b>Results:</b> score, requirement table, strengths and gaps, tailored CVs and a list of your last 60 comparisons.</p></section><section><h2>Where it is stored</h2><p>Everything stays in the browser's extension storage (chrome.storage.local), only on this computer and in this browser profile. Eşleş has no accounts, cloud storage or database.</p></section><section><h2>Who receives it</h2><p>Only the AI service you selected, and only when you start an action: saving your CV, comparing a job, tailoring your CV. Requests go directly from your browser to that service; no Eşleş server sits in between.</p><p><b>Google Gemini:</b> on the <b>free tier</b> of the Gemini API, Google may use submitted content and responses to improve its products, and human reviewers may read it. Google advises against sending personal or sensitive information on that tier. On the paid tier, content is not used to improve products. Details: <a href="https://ai.google.dev/gemini-api/terms">Gemini API terms</a>. Because a CV contains personal information, we recommend a paid Gemini account or Claude; if you use the free tier, consider removing details such as your phone number and address from your CV.</p><p><b>Anthropic Claude:</b> requests are governed by Anthropic's API terms. Details: <a href="https://www.anthropic.com/legal/privacy">Anthropic privacy policy</a>.</p><p>Eşleş is not responsible for how these services process your data; the terms you accepted when creating your key apply.</p></section><section><h2>What we do not use</h2><p>No cookies, analytics, ads, trackers or crash-reporting services. Eşleş does not measure usage, and does not sell, transfer or use your data for creditworthiness or any purpose other than your job search.</p></section><section><h2>Deleting your data</h2><p>The <b>"Delete my data"</b> button on the setup page removes your CV, your key and all comparisons. You can also delete a single comparison from its full report. Removing the extension makes the browser delete all Eşleş data.</p></section><section><h2>Why each permission is needed</h2><p><b>sidePanel:</b> to show results next to the job.</p><p><b>storage:</b> to keep your CV, settings and results in your browser.</p><p><b>scripting:</b> to read the job text from the open job page; it changes nothing on the page.</p><p><b>linkedin.com and kariyer.net:</b> only to read job pages on these two sites.</p><p><b>generativelanguage.googleapis.com and api.anthropic.com:</b> to send requests to the AI you chose.</p></section><section><h2>Changes and contact</h2><p>If this policy changes, the new version is published on this page with a new date; any change that widens data use is also noted in the extension's release notes.</p><p>Questions: <a href="mailto:sertac.gul4@gmail.com">sertac.gul4@gmail.com</a>. The source code is open: <a href="https://github.com/sertacgul4-hub/esles">github.com/sertacgul4-hub/esles</a>.</p></section></main>
+<footer class="wrap"><a href="./">Eşleş home</a> · <a href="mailto:sertac.gul4@gmail.com">sertac.gul4@gmail.com</a></footer>
+</body>
+</html>
