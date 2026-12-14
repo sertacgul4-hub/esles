@@ -8,80 +8,188 @@
 <style>
 body{font-size:16px}
 .hero{background:var(--sky);color:#0d2036}
-.hero .in{max-width:980px;margin:0 auto;padding:30px 20px 26px;display:flex;gap:18px;align-items:center}
-.hero img{width:64px;height:64px;border-radius:16px}
-.hero h1{font-size:clamp(28px,4vw,40px);font-weight:800}
-.hero p{margin:6px 0 0;color:#163452}
-main{max-width:980px;margin:0 auto;padding:22px 20px 60px}
-.step{background:var(--card);border-radius:18px;padding:22px;margin-bottom:18px;display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px}
-.num{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--sky);color:#0d2036;font-weight:800}
+.hero .in{max-width:860px;margin:0 auto;padding:28px 20px 24px;display:flex;gap:16px;align-items:center}
+.hero img{width:56px;height:56px;border-radius:14px}
+.hero h1{font-size:clamp(26px,4vw,36px);font-weight:800}
+.hero p{margin:4px 0 0;color:#163452}
+main{max-width:860px;margin:0 auto;padding:22px 20px 60px}
+.step{background:var(--card);border-radius:18px;padding:20px 22px;margin-bottom:16px;display:grid;grid-template-columns:40px minmax(0,1fr);gap:14px}
+.num{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--sky);color:#0d2036;font-weight:800}
 .num.ok{background:var(--ok);color:#fff}
-.step h2{font-size:21px;margin:6px 0 4px}
-.drop{border:2px dashed var(--line);border-radius:14px;padding:22px;text-align:center;margin-top:12px}
+.step h2{font-size:20px;margin:5px 0 2px}
+.lead{margin:0 0 4px;color:var(--mut);font-size:15px}
+/* düğmeler: küçük simgeli */
+.b{display:inline-flex;align-items:center;gap:7px;border:0;border-radius:11px;min-height:42px;padding:8px 15px;font-weight:600;font-size:14.5px;background:var(--or);color:#1a0d02;cursor:pointer;text-decoration:none}
+.b svg{width:17px;height:17px;flex:none}
+.b.soft{background:var(--soft);color:var(--ink)}
+.b.line{background:transparent;border:1.5px solid var(--line);color:var(--ink)}
+.b.sm{min-height:36px;padding:6px 12px;font-size:13.5px}
+.b:hover{filter:brightness(1.06)}
+.b:disabled{opacity:.5;cursor:not-allowed}
+.done{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:var(--soft);border-radius:12px;padding:12px 14px;margin-top:10px}
+.done b{font-weight:700}
+/* bırakma alanı */
+.drop{border:2px dashed var(--line);border-radius:16px;padding:26px 18px;text-align:center;margin-top:12px;transition:background .15s,border-color .15s}
 .drop.on{border-color:var(--sky);background:var(--soft)}
-.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:16px;margin-top:14px}
-.two textarea{min-height:420px;font-size:14px}
-.pv{max-height:560px;overflow:auto;border-radius:10px;background:var(--bg);padding:8px}
-.saved{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:var(--soft);border-radius:12px;padding:12px 14px;margin-top:12px}
-.how{margin:8px 0 0;padding-left:20px}
-.how li{margin:6px 0}
-.tog{display:flex;gap:10px;align-items:flex-start;margin-top:12px}
+.drop .ic{width:46px;height:46px;margin:0 auto 8px;color:var(--sky)}
+.drop p{margin:4px 0}
+.file{position:relative;overflow:hidden}
+.file input{position:absolute;inset:0;opacity:0;cursor:pointer}
+/* bekleme animasyonu */
+.wait{margin-top:12px;border-radius:16px;background:var(--soft);padding:16px 16px 14px;text-align:center}
+.scene{width:100%;max-width:520px;height:auto;display:block;margin:0 auto}
+.walker{animation:walk 3.2s ease-in-out infinite}
+.legA,.legB{transform-box:fill-box;transform-origin:50% 0}
+.legA{animation:legA .4s ease-in-out infinite alternate}
+.legB{animation:legB .4s ease-in-out infinite alternate}
+.paper{animation:paper 3.2s ease-in-out infinite}
+.drawer{animation:drawer 3.2s ease-in-out infinite}
+@keyframes walk{0%{transform:translateX(0)}70%{transform:translateX(300px)}100%{transform:translateX(300px)}}
+@keyframes legA{from{transform:rotate(18deg)}to{transform:rotate(-18deg)}}
+@keyframes legB{from{transform:rotate(-18deg)}to{transform:rotate(18deg)}}
+@keyframes paper{0%,66%{opacity:1;transform:translate(0,0)}78%{opacity:1;transform:translate(26px,14px)}86%,100%{opacity:0;transform:translate(30px,22px)}}
+@keyframes drawer{0%,60%{transform:translateX(0)}70%,84%{transform:translateX(14px)}94%,100%{transform:translateX(0)}}
+.ws{display:flex;justify-content:center;flex-wrap:wrap;gap:6px 16px;margin:10px 0 0;padding:0;list-style:none;font-size:13.5px;color:var(--mut)}
+.ws li::before{content:"○ ";}
+.ws li.on{color:var(--ink);font-weight:600}.ws li.on::before{content:"● ";color:var(--or)}
+.ws li.ok{color:var(--ok)}.ws li.ok::before{content:"✓ "}
+.wt{margin:8px 0 0;font-size:13px;color:var(--mut)}
+@media (prefers-reduced-motion:reduce){.walker{transform:translateX(150px)}.legA,.legB,.paper,.drawer{animation:none}}
+/* kayıtlı CV */
+.me{display:flex;gap:14px;align-items:center}
+.av{width:52px;height:52px;border-radius:50%;background:var(--sky);color:#0d2036;display:grid;place-items:center;font-weight:800;font-size:19px;flex:none}
+.me b{display:block;font-size:18px}
+.me span{color:var(--mut);font-size:14px}
+.facts{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 0}
+.pv{max-height:560px;overflow:auto;border-radius:12px;background:var(--bg);padding:8px;margin-top:12px}
+textarea#raw{min-height:300px;font-size:14px;margin-top:8px}
+.how{margin:6px 0 0;padding-left:20px}.how li{margin:6px 0}
+.tog{display:flex;gap:10px;align-items:flex-start;margin-top:14px}
 .tog input{width:20px;height:20px;margin-top:2px}
+.foot{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}
 </style>
 </head>
 <body>
-<div class="hero"><div class="in"><img src="icons/icon128.png" alt=""><div><h1>Eşleş'e hoş geldin</h1><p>CV'ni bir kez ekle; iş ilanlarına bakarken Eşleş yanında karşılaştırsın.</p></div></div></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="i-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M15 8l2 2"/></symbol>
+ <symbol id="i-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M6 10l6-6 6 6M4 20h16"/></symbol>
+ <symbol id="i-doc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></symbol>
+ <symbol id="i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+ <symbol id="i-dl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12M6 10l6 6 6-6M4 20h16"/></symbol>
+ <symbol id="i-swap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h13l-3-3M20 17H7l3 3"/></symbol>
+ <symbol id="i-edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></symbol>
+ <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+ <symbol id="i-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></symbol>
+ <symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></symbol>
+ <symbol id="i-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></symbol>
+</svg>
+
+<div class="hero"><div class="in"><img src="icons/icon128.png" alt=""><div><h1>Eşleş'e hoş geldin</h1><p>İki kısa adım: anahtarını ekle, CV'ni yükle. Sonra iş ilanlarında Eşleş yanında olur.</p></div></div></div>
 <main>
 
+<!-- 1. anahtar -->
 <section class="step" id="s1">
  <div class="num" id="n1">1</div>
  <div>
   <h2>Yapay zekâ anahtarı</h2>
-  <p class="mut">Anahtar yalnızca bu tarayıcıda saklanır ve sadece seçtiğin sağlayıcıya gönderilir.</p>
-  <label class="f">Sağlayıcı</label>
-  <div class="seg" id="prov"><button data-v="gemini">Gemini · ücretsiz kota</button><button data-v="claude">Claude · kullandıkça öde</button></div>
-  <div data-p="gemini"><label class="f" for="gk">Gemini API anahtarı</label><input id="gk" type="password" autocomplete="off" spellcheck="false" placeholder="AIza…"><p class="sm mut">Google hesabınla ücretsiz al: <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> → <b>Create API key</b> → kopyala, buraya yapıştır.</p></div>
-  <div data-p="claude"><label class="f" for="ck">Claude API anahtarı</label><input id="ck" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-…"><p class="sm mut">Anahtar ve kredi: <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com</a></p></div>
-  <details style="margin-top:10px"><summary>Gelişmiş: model adları</summary>
-   <label class="f" for="gm">Gemini modeli</label><input id="gm" type="text" spellcheck="false">
-   <label class="f" for="cm">Claude modeli</label><input id="cm" type="text" spellcheck="false">
-  </details>
-  <div class="row" style="margin-top:14px"><button class="btn or" id="ksave">Kaydet ve dene</button></div>
-  <p class="status" id="kst"></p>
+  <div class="done" id="kdone" hidden><span><b id="kdonetx">Gemini anahtarın kayıtlı</b> · bağlantı çalışıyor</span><button class="b line sm" id="kchange"><svg><use href="#i-swap"/></svg>Değiştir</button></div>
+  <div id="kform">
+   <p class="lead">Anahtar yalnızca bu tarayıcıda durur.</p>
+   <div class="seg" id="prov" style="margin-top:10px"><button data-v="gemini">Gemini · ücretsiz</button><button data-v="claude">Claude · ücretli</button></div>
+   <div data-p="gemini"><label class="f" for="gk">Gemini anahtarı</label><input id="gk" type="password" autocomplete="off" spellcheck="false" placeholder="AIza ile başlar"><p class="sm mut"><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> sayfasında <b>Create API key</b>'e bas, kopyala, buraya yapıştır.</p></div>
+   <div data-p="claude"><label class="f" for="ck">Claude anahtarı</label><input id="ck" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant ile başlar"><p class="sm mut"><a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com</a> sayfasından alınır.</p></div>
+   <details style="margin-top:8px"><summary class="sm">Model seçimi (gerekmedikçe dokunma)</summary>
+    <label class="f" for="gm">Gemini modeli</label><input id="gm" type="text" spellcheck="false">
+    <label class="f" for="cm">Claude modeli</label><input id="cm" type="text" spellcheck="false">
+   </details>
+   <div class="foot"><button class="b" id="ksave"><svg><use href="#i-key"/></svg>Anahtarı kaydet</button><button class="b line" id="kcancel" hidden>Vazgeç</button></div>
+   <p class="status" id="kst"></p>
+  </div>
  </div>
 </section>
 
+<!-- 2. CV -->
 <section class="step" id="s2">
  <div class="num" id="n2">2</div>
  <div>
   <h2>CV'n</h2>
-  <p class="mut">PDF, Word ya da metin dosyanı ekle. Dosya bu bilgisayarda okunur; çözümleme için metin yalnızca seçtiğin sağlayıcıya gider.</p>
-  <div class="saved" id="saved" hidden><span id="savedtx"></span><div class="row"><button class="btn ghost s" id="redo">Değiştir</button><button class="btn ghost s" id="dlorig">PDF önizlemesi indir</button></div></div>
+
   <div id="up">
-   <div class="drop" id="drop"><p style="margin:0 0 10px"><b>CV dosyanı buraya sürükle</b> ya da</p><label class="btn ghost s" style="display:inline-flex;align-items:center;position:relative;overflow:hidden">Dosya seç<input type="file" id="file" accept=".pdf,.docx,.txt,.md" style="position:absolute;inset:0;opacity:0;cursor:pointer"></label><p class="sm mut" id="fst" style="margin:10px 0 0"></p></div>
+   <p class="lead">Bir kez yüklemen yeter. Dosya bu bilgisayarda okunur.</p>
+   <div class="drop" id="drop">
+    <svg class="ic"><use href="#i-doc"/></svg>
+    <p><b>CV'ni buraya bırak</b></p>
+    <p class="sm mut">PDF, Word (.docx) ya da metin</p>
+    <label class="b file" style="margin-top:10px"><svg><use href="#i-up"/></svg>Dosya seç<input type="file" id="file" accept=".pdf,.docx,.txt,.md"></label>
+   </div>
+   <p class="status" id="fst"></p>
   </div>
-  <div class="two" id="edit" hidden>
-   <div><label class="f" for="raw">Okunan metin (gerekirse düzelt)</label><textarea id="raw" spellcheck="false"></textarea></div>
-   <div><label class="f">Çözümlenmiş CV</label><div class="pv" id="pv"><p class="mut sm" style="padding:10px">"Çözümle ve kaydet"e bastığında CV'nin düzenli hali burada görünür. Uyarlanmış PDF'ler bu düzende hazırlanır.</p></div></div>
+
+  <div class="wait" id="wait" hidden aria-live="polite">
+   <svg class="scene" viewBox="0 0 520 150" role="img" aria-label="İK çalışanı CV'ni dosyaya götürüyor">
+    <rect x="0" y="132" width="520" height="3" rx="1.5" fill="currentColor" opacity=".15"/>
+    <!-- masa ve CV yığını -->
+    <rect x="18" y="96" width="70" height="8" rx="3" fill="#4fb3e8"/><rect x="26" y="104" width="6" height="28" fill="#4fb3e8"/><rect x="74" y="104" width="6" height="28" fill="#4fb3e8"/>
+    <rect x="36" y="84" width="34" height="12" rx="2" fill="#fff" stroke="#9db1c7"/>
+    <!-- dosya dolabı -->
+    <g transform="translate(430 52)"><rect width="66" height="80" rx="6" fill="#10223a" stroke="#4fb3e8" stroke-width="2"/>
+     <g class="drawer"><rect x="6" y="8" width="54" height="30" rx="3" fill="#1d3b5c"/><rect x="25" y="20" width="16" height="5" rx="2.5" fill="#ff7a1a"/></g>
+     <rect x="6" y="44" width="54" height="28" rx="3" fill="#1d3b5c"/><rect x="25" y="55" width="16" height="5" rx="2.5" fill="#4fb3e8"/>
+     <text x="33" y="-6" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor">Eşleş</text></g>
+    <!-- yürüyen İK çalışanı -->
+    <g class="walker"><g transform="translate(96 40)">
+     <g transform="translate(18 62)"><g class="legA"><rect x="-3" y="0" width="7" height="30" rx="3.5" fill="#10223a"/></g></g>
+     <g transform="translate(26 62)"><g class="legB"><rect x="-3" y="0" width="7" height="30" rx="3.5" fill="#1d3b5c"/></g></g>
+     <rect x="8" y="24" width="28" height="42" rx="10" fill="#ff7a1a"/>
+     <rect x="19" y="26" width="6" height="16" fill="#fff" opacity=".85"/>
+     <circle cx="22" cy="12" r="12" fill="#f2c9a5"/>
+     <path d="M10 10c2-9 20-11 24 0-6-3-14-4-24 0z" fill="#3b2a20"/>
+     <circle cx="26" cy="12" r="1.6" fill="#10223a"/>
+     <rect x="31" y="32" width="18" height="7" rx="3.5" fill="#f2c9a5"/>
+     <g class="paper"><rect x="40" y="18" width="24" height="31" rx="2" fill="#fff" stroke="#9db1c7"/><rect x="44" y="24" width="16" height="3" rx="1.5" fill="#4fb3e8"/><rect x="44" y="30" width="13" height="2" rx="1" fill="#c8d4e0"/><rect x="44" y="35" width="15" height="2" rx="1" fill="#c8d4e0"/><rect x="44" y="40" width="11" height="2" rx="1" fill="#c8d4e0"/><text x="52" y="16" text-anchor="middle" font-size="8" font-weight="800" fill="#ff7a1a">CV</text></g>
+    </g></g>
+   </svg>
+   <ul class="ws" id="ws"><li data-s="0">Dosya okunuyor</li><li data-s="1">Bölümler ayrılıyor</li><li data-s="2">Kaydediliyor</li></ul>
+   <p class="wt" id="wt">Bu işlem genelde 15–40 saniye sürer. Sayfayı kapatma.</p>
+   <button class="b line sm" id="wcancel" style="margin-top:10px"><svg><use href="#i-x"/></svg>Vazgeç</button>
   </div>
-  <div class="row" style="margin-top:12px" id="parserow" hidden><button class="btn or" id="parse">Çözümle ve kaydet</button><span class="sm mut">Yaklaşık 10–20 saniye.</span></div>
+
+  <div id="saved" hidden>
+   <div class="done" style="display:block">
+    <div class="me"><div class="av" id="av"></div><div><b id="cvname"></b><span id="cvtitle"></span></div></div>
+    <div class="facts" id="facts"></div>
+   </div>
+   <div class="foot">
+    <button class="b soft" id="bprev"><svg><use href="#i-eye"/></svg><span>Önizle</span></button>
+    <button class="b soft" id="dlorig"><svg><use href="#i-dl"/></svg>PDF indir</button>
+    <label class="b line file"><svg><use href="#i-swap"/></svg>Başka CV yükle<input type="file" id="file2" accept=".pdf,.docx,.txt,.md"></label>
+   </div>
+   <div class="pv" id="pv" hidden></div>
+   <details style="margin-top:14px" id="rawbox"><summary class="sm">Okunan metinde hata mı var? Düzelt</summary>
+    <textarea id="raw" spellcheck="false"></textarea>
+    <div class="foot" style="margin-top:8px"><button class="b sm" id="parse"><svg><use href="#i-edit"/></svg>Düzeltmeyi kaydet</button></div>
+   </details>
+  </div>
   <p class="status" id="cst"></p>
  </div>
 </section>
 
+<!-- 3. kullanım -->
 <section class="step" id="s3">
  <div class="num" id="n3">3</div>
  <div>
-  <h2>Kullanmaya başla</h2>
+  <h2>Nasıl kullanılır</h2>
   <ol class="how">
-   <li>Tarayıcının sağ üstündeki yapboz simgesinden <b>Eşleş</b>'i sabitle (raptiye).</li>
-   <li><b>LinkedIn</b> ya da <b>Kariyer.net</b>'te bir iş ilanı aç ve Eşleş simgesine tıkla. Yan panel açılır.</li>
-   <li>Panel ilanı okur ve CV'nle karşılaştırır: puan, olumlu ve olumsuz yönler. Başka ilana geçtiğinde kendini yeniler.</li>
-   <li>Beğendiğin ilanda <b>CV'mi bu ilana uyarla</b>'ya bas, değişiklikleri kontrol et, <b>PDF indir</b> ve başvur.</li>
+   <li>Sağ üstteki yapboz simgesinden <b>Eşleş</b>'i sabitle.</li>
+   <li><b>LinkedIn</b> ya da <b>Kariyer.net</b>'te bir ilan aç, Eşleş simgesine tıkla.</li>
+   <li>Panel ilanı okur ve CV'nle karşılaştırır. Başka ilana geçince yenilenir.</li>
+   <li>Beğendiğin ilanda <b>CV'mi bu ilana uyarla</b> → <b>PDF indir</b>.</li>
   </ol>
-  <label class="tog"><input type="checkbox" id="auto"><span><b>İlan açılınca otomatik karşılaştır</b><br><span class="sm mut">Kapalıysa panelde "Karşılaştır" düğmesine basarsın. Her karşılaştırma bir istek harcar; aynı ilan için sonuç saklanır.</span></span></label>
-  <div class="row" style="margin-top:14px"><button class="btn ghost s" id="perm">Diğer iş sitelerinde de çalışsın</button><span class="sm mut" id="permst"></span></div>
-  <div class="row" style="margin-top:18px"><button class="btn ghost s" id="wipe">Tüm verilerimi sil</button><span class="sm mut" id="wipest"></span></div>
+  <label class="tog"><input type="checkbox" id="auto"><span><b>İlan açılınca otomatik karşılaştır</b><br><span class="sm mut">Kapalıysa panelde "Karşılaştır"a basarsın.</span></span></label>
+  <div class="foot">
+   <button class="b line sm" id="perm"><svg><use href="#i-globe"/></svg><span>Tüm iş sitelerinde çalış</span></button><span class="sm mut" id="permst"></span>
+  </div>
+  <div class="foot"><button class="b line sm" id="wipe"><svg><use href="#i-trash"/></svg><span>Verilerimi sil</span></button><span class="sm mut" id="wipest"></span></div>
  </div>
 </section>
 </main>
