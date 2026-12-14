@@ -15,8 +15,13 @@ const store = {
 };
 
 /* ---- ayarlar ---- */
-const DEF = {provider:'gemini', geminiKey:'', claudeKey:'', geminiModel:'gemini-flash-latest', claudeModel:'claude-sonnet-5-5', auto:true};
-async function cfg(){ return {...DEF, ...(await store.get('ai', {}))} }
+const DEF = {provider:'gemini', geminiKey:'', claudeKey:'', geminiModel:'gemini-flash-latest', claudeModel:'claude-haiku-5-5', auto:true};
+async function cfg(){
+  const c = {...DEF, ...(await store.get('ai', {}))};
+  // Claude henüz bağlanmamışsa eski varsayılanı (Sonnet) yeni varsayılana (Haiku) çevir
+  if(!c.claudeKey && c.claudeModel === 'claude-sonnet-5-5') c.claudeModel = DEF.claudeModel;
+  return c;
+}
 async function saveCfg(c){ await store.set('ai', c) }
 const hasKey = c => !!(c.provider === 'claude' ? c.claudeKey : c.geminiKey).trim();
 const pname = p => p === 'claude' ? 'Claude' : 'Gemini';
