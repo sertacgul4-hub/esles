@@ -39,14 +39,14 @@ function httpErr(status, body, p){
   return new AIError(`İstek başarısız (${status}). ${m}`.trim(), 'http');
 }
 let geminiThinking = true;   // model düşünme ayarını desteklemezse kapatılır
-async function call(prompt, {signal, maxTokens = 4000, c} = {}){
+async function call(prompt, {signal, maxTokens = 4000, c, onRetry} = {}){
   c = c || await cfg(); const p = c.provider;
   if(!hasKey(c)) throw new AIError('Önce ayarlardan bir API anahtarı ekle.', 'nokey');
   // 2 dakikalık zaman sınırı + kullanıcının Durdur düğmesi
   const ctl = new AbortController(); let timedOut = false;
   const timer = setTimeout(() => { timedOut = true; ctl.abort() }, 120000);
   if(signal) signal.addEventListener('abort', () => ctl.abort(), {once:true});
-  try{ return await retrying(prompt, maxTokens, c, ctl.signal) }
+  try{ return await retrying(prompt, maxTokens, c, ctl.signal, onRetry) }
   catch(e){ if(e.code === 'abort' && timedOut) throw new AIError('Yanıt 2 dakikada gelmedi. Biraz sonra tekrar dene ya da Ayarlar\'dan başka bir model seç.', 'timeout'); throw e }
   finally{ clearTimeout(timer) }
 }
@@ -57,16 +57,18 @@ const wait = (ms, signal) => new Promise((ok, no) => {
   const t = setTimeout(ok, ms);
   signal?.addEventListener('abort', () => { clearTimeout(t); no(new AIError('Durduruldu.', 'abort')) }, {once:true});
 });
-async function retrying(prompt, maxTokens, c, signal){
+async function retrying(prompt, maxTokens, c, signal, onRetry){
   const soft = e => e.code === 'busy' || e.code === 'rate';
   let last;
+  let n = 0;
   for(const ms of [0, 2500, 6000]){
-    if(ms) await wait(ms, signal);
+    if(ms){ onRetry?.(++n, pname(c.provider)); await wait(ms, signal) }
     try{ return await send(prompt, maxTokens, c, signal) }
     catch(e){ if(!soft(e)) throw e; last = e }
   }
   const custom = (c.geminiModel || '').trim();
   if(c.provider !== 'claude' && (!custom || custom === DEF.geminiModel)){
+    onRetry?.(++n, pname(c.provider));
     try{ return await send(prompt, maxTokens, {...c, geminiModel:FALLBACK_GEMINI}, signal) }
     catch(e){ if(e.code === 'abort') throw e }
   }

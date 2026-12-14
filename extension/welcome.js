@@ -7,7 +7,7 @@ const st = (sel, t, err) => { const e = $(sel); e.className = 'status' + (err ? 
 function paintProv(){ $$('#prov button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === prov)); $$('[data-p]').forEach(f => f.hidden = f.dataset.p !== prov) }
 async function loadKey(showForm){
   const c = await cfg(), ok = hasKey(c); prov = c.provider;
-  $('#gk').value = c.geminiKey; $('#ck').value = c.claudeKey; $('#gm').value = c.geminiModel; $('#cm').value = c.claudeModel; $('#auto').checked = c.auto !== false;
+  $('#gk').value = c.geminiKey; $('#ck').value = c.claudeKey; setSel('#gm', c.geminiModel || DEF.geminiModel); setSel('#cm', c.claudeModel || DEF.claudeModel); $('#auto').checked = c.auto !== false;
   paintProv();
   $('#n1').classList.toggle('ok', ok); $('#n1').textContent = ok ? '✓' : '1';
   $('#kdonetx').textContent = `${pname(c.provider)} anahtarın kayıtlı`;
@@ -21,7 +21,8 @@ $('#ksave').addEventListener('click', async () => {
   const c = {...old, provider:prov, geminiKey:$('#gk').value.trim(), claudeKey:$('#ck').value.trim(), geminiModel:$('#gm').value.trim() || DEF.geminiModel, claudeModel:$('#cm').value.trim() || DEF.claudeModel};
   if(!hasKey(c)){ st('#kst', 'Önce anahtarını yapıştır.', true); return }
   btn.disabled = true; st('#kst', 'Anahtar deneniyor…');
-  try{ await ai.call('Yalnızca şu JSON ile yanıt ver: {"ok":true}', {maxTokens:200, c}); await saveCfg(c); st('#kst', ''); loadKey(false) }
+  const onRetry = (n, who) => st('#kst', `${who} şu an yoğun, tekrar deniyorum (${n}. deneme)…`);
+  try{ await ai.call('Yalnızca şu JSON ile yanıt ver: {"ok":true}', {maxTokens:200, c, onRetry}); await saveCfg(c); st('#kst', ''); loadKey(false) }
   catch(e){ st('#kst', e.code === 'key' ? 'Bu anahtar çalışmadı. Doğru kopyaladığından emin ol.' : e.message, true); if(e.code !== 'key') await saveCfg(c) }
   finally{ btn.disabled = false }
 });
@@ -58,7 +59,7 @@ async function save(raw){
   if(!hasKey(await cfg())){ await restore(); st('#cst', 'Önce 1. adımda anahtarını kaydet, sonra CV\'ni yükle.', true); $('#s1').scrollIntoView({behavior:'smooth'}); return }
   ac = new AbortController(); waitOn(1); if(!timer) tickTime(); st('#cst', '');
   try{
-    const data = await ai.json(CV.parsePrompt(raw), {maxTokens:8000, signal:ac.signal});
+    const data = await ai.json(CV.parsePrompt(raw), {maxTokens:8000, signal:ac.signal, onRetry:(n, who) => st('#cst', `${who} şu an yoğun, tekrar deniyorum (${n}. deneme)…`)});
     if(!data || !data.ad && !arr(data.deneyim).length) throw new ai.AIError('CV okunamadı. Başka bir dosya dene ya da metni düzeltip tekrar kaydet.');
     waitOn(2);
     const old = await store.get('cv');
@@ -100,4 +101,7 @@ $('#wipe').addEventListener('click', async () => {
 chrome.storage.onChanged.addListener(ch => { if(ch.ai && $('#kform').hidden) loadKey(false) });
 loadKey(false); showCV(); paintPerm();
 if(location.hash === '#cv') $('#s2').scrollIntoView();
+
+// listede olmayan eski/özel bir model adı kayıtlıysa onu da seçenek olarak göster
+function setSel(sel, v){ const s = $(sel); if(![...s.options].some(o => o.value === v)){ const o = document.createElement('option'); o.value = o.textContent = v; s.append(o) } s.value = v }
 }
