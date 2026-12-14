@@ -35,7 +35,7 @@ function httpErr(status, body, p){
   if((status === 400 && /api key|API_KEY/i.test(m)) || status === 401 || status === 403) return new AIError(`${pname(p)} anahtarı geçersiz ya da yetkisiz. Ayarlardan kontrol et.`, 'key');
   if(status === 404) return new AIError('Model bulunamadı. Ayarlar → Gelişmiş bölümünden model adını kontrol et.', 'model');
   if(status === 429) return new AIError(`${pname(p)} kotası doldu ya da çok sık istek gönderildi. Biraz bekleyip tekrar dene.`, 'rate');
-  if(status === 529 || status >= 500) return new AIError(`${pname(p)} şu an yoğun, birazdan tekrar dene.`, 'busy');
+  if(status === 529 || status >= 500) return new AIError(`${pname(p)} şu an çok yoğun; birkaç kez denedim, olmadı. 1–2 dakika sonra tekrar dene.`, 'busy');
   return new AIError(`İstek başarısız (${status}). ${m}`.trim(), 'http');
 }
 let geminiThinking = true;   // model düşünme ayarını desteklemezse kapatılır
@@ -46,9 +46,31 @@ async function call(prompt, {signal, maxTokens = 4000, c} = {}){
   const ctl = new AbortController(); let timedOut = false;
   const timer = setTimeout(() => { timedOut = true; ctl.abort() }, 120000);
   if(signal) signal.addEventListener('abort', () => ctl.abort(), {once:true});
-  try{ return await send(prompt, maxTokens, c, ctl.signal) }
+  try{ return await retrying(prompt, maxTokens, c, ctl.signal) }
   catch(e){ if(e.code === 'abort' && timedOut) throw new AIError('Yanıt 2 dakikada gelmedi. Biraz sonra tekrar dene ya da Ayarlar\'dan başka bir model seç.', 'timeout'); throw e }
   finally{ clearTimeout(timer) }
+}
+/* Sunucu yoğunsa (5xx/529) ya da anlık sınır (429) varsa sessizce tekrar dene;
+   Gemini'de varsayılan model hâlâ yoğunsa daha hafif yedek modele geç. */
+const FALLBACK_GEMINI = 'gemini-flash-lite-latest';
+const wait = (ms, signal) => new Promise((ok, no) => {
+  const t = setTimeout(ok, ms);
+  signal?.addEventListener('abort', () => { clearTimeout(t); no(new AIError('Durduruldu.', 'abort')) }, {once:true});
+});
+async function retrying(prompt, maxTokens, c, signal){
+  const soft = e => e.code === 'busy' || e.code === 'rate';
+  let last;
+  for(const ms of [0, 2500, 6000]){
+    if(ms) await wait(ms, signal);
+    try{ return await send(prompt, maxTokens, c, signal) }
+    catch(e){ if(!soft(e)) throw e; last = e }
+  }
+  const custom = (c.geminiModel || '').trim();
+  if(c.provider !== 'claude' && (!custom || custom === DEF.geminiModel)){
+    try{ return await send(prompt, maxTokens, {...c, geminiModel:FALLBACK_GEMINI}, signal) }
+    catch(e){ if(e.code === 'abort') throw e }
+  }
+  throw last;
 }
 async function send(prompt, maxTokens, c, signal){
   const p = c.provider;
