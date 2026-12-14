@@ -155,6 +155,28 @@ const lb = d => LBL[d?.dil === 'en' ? 'en' : 'tr'];
 const dates = (a, b, l) => [a, b || (a ? l.halen : '')].filter(Boolean).join(' – ');
 const contact = d => [d.iletisim?.eposta, d.iletisim?.telefon, d.iletisim?.konum, d.iletisim?.linkedin, d.iletisim?.web].filter(Boolean);
 
+
+/* "Proje adı | bağlantı | tarih: madde" biçiminde, aynı başlığı tekrarlayan maddeleri
+   tek alt başlık altında topla (yalnızca görünüm; yapay zekâya giden veriyi değiştirmez). */
+const DATEISH = /(19|20)\d{2}|present|halen|günümüz|devam/i;
+function groupItems(items){
+  const split = m => { const s = String(m || ''), i = s.indexOf(': '); return i >= 8 && i <= 200 ? [s.slice(0, i).trim(), s.slice(i + 2).trim()] : [null, s] };
+  const rows = arr(items).filter(Boolean).map(split);
+  const count = {}; rows.forEach(([p]) => { if(p) count[p] = (count[p] || 0) + 1 });
+  const out = [];
+  rows.forEach(([p, rest], i) => {
+    const key = p && count[p] > 1 ? p : null;
+    const last = out[out.length - 1];
+    if(key && last && last.key === key) last.items.push(rest);
+    else out.push(key ? {key, items:[rest]} : {key:null, items:[rows[i][0] ? rows[i][0] + ': ' + rest : rest]});
+  });
+  return out.map(g => {
+    if(!g.key) return g;
+    const parts = g.key.split(/\s+\|\s+/); const date = parts.length > 1 && DATEISH.test(parts[parts.length - 1]) ? parts.pop() : '';
+    return {...g, name:parts.shift(), meta:parts.join(' · '), date};
+  });
+}
+
 /* ---- HTML önizleme (PDF ile aynı düzen) ---- */
 function html(d){
   const l = lb(d);
@@ -167,7 +189,9 @@ function html(d){
    ${sec(l.yetenekler, arr(d.yetenekler).length ? `<p>${arr(d.yetenekler).map(esc).join(' · ')}</p>` : '')}
    ${sec(l.sertifikalar, arr(d.sertifikalar).length ? `<ul>${arr(d.sertifikalar).map(s => `<li>${esc([s.ad, s.kurum, s.tarih].filter(Boolean).join(' · '))}</li>`).join('')}</ul>` : '')}
    ${sec(l.diller, arr(d.diller).length ? `<p>${arr(d.diller).map(s => esc([s.dil, s.seviye].filter(Boolean).join(': '))).join(' · ')}</p>` : '')}
-   ${arr(d.diger).map(g => sec(g.baslik, `<ul>${arr(g.maddeler).map(m => `<li>${esc(m)}</li>`).join('')}</ul>`)).join('')}
+   ${arr(d.diger).map(g => sec(g.baslik, groupItems(g.maddeler).map(x => x.key
+      ? `<div class="cv-e"><div class="cv-r"><b>${esc(x.name)}</b><span>${esc(x.date)}</span></div>${x.meta ? `<p class="cv-s">${esc(x.meta)}</p>` : ''}<ul>${x.items.map(m => `<li>${esc(m)}</li>`).join('')}</ul></div>`
+      : `<ul>${x.items.map(m => `<li>${esc(m)}</li>`).join('')}</ul>`).join(''))).join('')}
   </div>`;
 }
 
@@ -209,7 +233,10 @@ function pdf(d){
   if(arr(d.yetenekler).length){ head(l.yetenekler); para(arr(d.yetenekler).join('  ·  ')) }
   if(arr(d.sertifikalar).length){ head(l.sertifikalar); bullets(arr(d.sertifikalar).map(s => [s.ad, s.kurum, s.tarih].filter(Boolean).join(' · '))) }
   if(arr(d.diller).length){ head(l.diller); para(arr(d.diller).map(s => [s.dil, s.seviye].filter(Boolean).join(': ')).join('  ·  ')) }
-  arr(d.diger).forEach(g => { if(g.baslik && arr(g.maddeler).length){ head(g.baslik); bullets(g.maddeler) } });
+  arr(d.diger).forEach(g => { if(g.baslik && arr(g.maddeler).length){ head(g.baslik); groupItems(g.maddeler).forEach((x, i) => {
+    if(!x.key){ bullets(x.items); return }
+    if(i) y += 6; need(40); row(x.name, x.date); if(x.meta) para(x.meta, 9.4, 'normal', MUT); y += 2; bullets(x.items);
+  }) } });
   return doc.output('blob');
 }
 
