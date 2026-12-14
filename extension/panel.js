@@ -114,7 +114,7 @@ function renderResult(){
   $('#verdict').textContent = r.karar || '';
   const sc = CV.score(r.gereksinimler);
   $('#how').hidden = !sc.rows.length;
-  $('#howtx').textContent = sc.rows.length ? `${sc.rows.length} şart · zorunluların ${sc.zorOk}/${sc.zor.length}'i karşılanıyor` : '';
+  $('#howtx').textContent = !sc.rows.length ? '' : `${sc.rows.length} şart · zorunluların ${sc.zorOk}/${sc.zor.length}'i karşılanıyor` + (sc.capped ? ` · eleyici şart eksik, puan ${sc.CAP} ile sınırlandı (hesaplanan ${sc.raw})` : '');
   $('#crit').hidden = !r.kritik; $('#crit').textContent = r.kritik ? 'Dikkat: ' + r.kritik : '';
   $('#pos').innerHTML = arr(r.olumlu).map(x => `<li>${esc(x.baslik)}</li>`).join('') || '<li class="mut">—</li>';
   $('#neg').innerHTML = arr(r.olumsuz).map(x => `<li><b>${esc(x.baslik)}</b><span>${esc(x.oneri)}</span></li>`).join('') || '<li class="mut">—</li>';

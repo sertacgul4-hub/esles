@@ -43,7 +43,10 @@ const MATCH_RULES = `Sen deneyimli bir işe alım uzmanısın. Aşağıdaki İŞ
 ADIMLAR:
 1. ÖNCE KONTROL ET: "İŞ İLANI" bölümü gerçek bir iş ilanı metni değilse (yalnızca bir bağlantı, menü yazıları, birkaç kelime ya da alakasız bir sayfa) tahmin YAPMA; yalnızca {"ilan_yok":true} döndür.
 2. İlanın adaydan beklediği her şartı ayrı ayrı çıkar (5-15 şart). İlanın tamamını oku: aranan nitelikler, sorumluluklar ("Key Responsibilities", "Görevler"), beklenen beceriler ve araçlar. Şirket tanıtımı şart değildir. Her şart için ilandaki ilgili ifadeyi "ilan_ifadesi" alanına kısa alıntı olarak yaz (en fazla 20 kelime, ilanın dilinde).
-3. Her şartın türünü belirle: ilan açıkça istiyorsa ("aranan nitelikler", "must", "required", "en az", "olmalı") "zorunlu"; "tercihen", "nice to have", "artı" gibi ise "tercih". Emin değilsen sorumluluklar ve beceriler "zorunlu", geri kalanı "tercih".
+3. Her şartın türünü belirle:
+   - "eleyici": rolün temelini oluşturan, olmadan işin yapılamayacağı şart. Ör. belirli bir sektör ya da ürün alanında uzmanlık (denim/tekstil ürün geliştirme, ilaç ruhsatlandırma), açıkça istenen minimum yıl + alan ("en az 8 yıl hazır giyimde"), yasal yeterlilik ya da lisans. En fazla 3 şart eleyici olabilir; genel beceriler (Excel, iletişim, ekip çalışması, raporlama) asla eleyici değildir.
+   - "zorunlu": ilanın açıkça istediği diğer şartlar ("aranan nitelikler", "must", "required", "en az", "olmalı") ve temel sorumluluklar.
+   - "tercih": "tercihen", "nice to have", "artı" gibi ifadeler.
 4. ANLAMA GÖRE EŞLEŞTİR, kelimeye göre değil. CV'de aynı kelimenin geçmesi gerekmez:
    - Eş anlamlıları ve Türkçe-İngilizce karşılıkları aynı say (ör. "paydaş yönetimi" = "stakeholder management", "yol haritası" = "roadmap", "satış analizi" ≈ "gelir ve dönüşüm analizi").
    - Sonuçlardan çıkan becerileri say (ör. "aylık müşteri kazanımını 10 katına çıkardı" → büyüme ve veri odaklı karar verme deneyimi).
@@ -52,7 +55,7 @@ ADIMLAR:
    Her şart için: "durum" ("var", "kismen", "yok"); "kanit" (CV'deki ilgili ifade, kısa alıntı; "yok" ise boş); "yorum" (bu durumu neden verdiğini anlatan tek cümle, Türkçe).
 5. Yalnızca ilan metninde ve CV'de gerçekten yazan bilgilere dayan. CV'de olmayan deneyim, araç, sayı ya da sertifika UYDURMA; ilanda yazmayan bir şartı ilana mal etme.
 6. Özetle: "olumlu" (3-6 madde, kısa başlık + kanıt), "olumsuz" (2-5 madde, kısa başlık + dürüstçe yapılabilecek öneri), "eksik_kelimeler" (ilanda geçip CV'de geçmeyen anahtar kelimeler, en fazla 12), "kritik" (CV'de hiç karşılığı olmayan zorunlu şart varsa tek cümle, yoksa boş), "karar" (1-2 cümle), "not" (ilanın dilinde, en fazla 380 karakter, samimi başvuru notu), "ilan_dili" ("tr" ya da "en").
-7. Puanı SEN hesaplama; eklenti şartlardan hesaplar. Tüm açıklamalar Türkçe.
+7. Puanı SEN hesaplama; eklenti şartlardan hesaplar (eleyici ×3, zorunlu ×2, tercih ×1; karşılanmayan eleyici şart puanı 39 ile sınırlar). Tüm açıklamalar Türkçe.
 
 Yalnızca şu JSON biçiminde yanıt ver:
 {"gereksinimler":[{"sart":"","ilan_ifadesi":"","tur":"zorunlu","durum":"var","kanit":"","yorum":""}],"karar":"","kritik":"","olumlu":[{"baslik":"","kanit":""}],"olumsuz":[{"baslik":"","oneri":""}],"eksik_kelimeler":[""],"not":"","ilan_dili":"tr"}`;
@@ -70,18 +73,23 @@ ${String(cvText).slice(0, 15000)}
 """`;
 
 /* ---- puan: şeffaf ve sabit formül ----
-   ağırlık: zorunlu 2, tercih 1 · karşılık: var 1, kısmen 0,5, yok 0
-   puan = 100 × Σ(ağırlık × karşılık) / Σ(ağırlık) */
-const W = {zorunlu:2, tercih:1}, V = {var:1, kismen:0.5, 'kısmen':0.5, yok:0};
+   ağırlık: eleyici 3, zorunlu 2, tercih 1 · karşılık: var 1, kısmen 0,5, yok 0
+   puan = 100 × Σ(ağırlık × karşılık) / Σ(ağırlık)
+   eleyici bir şart "yok" ise puan en fazla 39 olur (düşük uyum) */
+const W = {eleyici:3, zorunlu:2, tercih:1}, V = {var:1, kismen:0.5, yok:0}, CAP = 39;
 function score(reqs){
   const rows = arr(reqs).filter(x => x && x.sart).map(x => {
-    const tur = String(x.tur || '').toLowerCase().startsWith('z') ? 'zorunlu' : 'tercih';
+    const t = String(x.tur || '').toLowerCase(), tur = t.startsWith('e') ? 'eleyici' : t.startsWith('z') ? 'zorunlu' : 'tercih';
     const d = String(x.durum || '').toLowerCase(), durum = d.startsWith('v') ? 'var' : d.startsWith('k') ? 'kismen' : 'yok';
     return {...x, tur, durum, w:W[tur], v:V[durum]};
   });
   const tot = rows.reduce((a, x) => a + x.w, 0), got = rows.reduce((a, x) => a + x.w * x.v, 0);
-  return {rows, tot, got, puan:tot ? Math.round(100 * got / tot) : null,
-    zor:rows.filter(x => x.tur === 'zorunlu'), zorOk:rows.filter(x => x.tur === 'zorunlu' && x.durum === 'var').length};
+  const raw = tot ? Math.round(100 * got / tot) : null;
+  const ele = rows.filter(x => x.tur === 'eleyici'), eleMiss = ele.filter(x => x.durum === 'yok');
+  const capped = raw != null && eleMiss.length > 0 && raw > CAP;
+  const zor = rows.filter(x => x.tur !== 'tercih');
+  return {rows, tot, got, raw, puan:capped ? CAP : raw, capped, CAP, ele, eleMiss,
+    zor, zorOk:zor.filter(x => x.durum === 'var').length};
 }
 const tailorPrompt = (job, data, lang, extra) => `Adayın CV'sini aşağıdaki iş ilanına göre uyarla. Amaç: aynı gerçek bilgilerle, bu ilanı okuyan işe alımcıya en güçlü ve en ilgili hali göstermek. ATS (aday takip sistemleri) için ilanın anahtar kelimelerini, CV'de karşılığı olduğu yerde kullan.
 
