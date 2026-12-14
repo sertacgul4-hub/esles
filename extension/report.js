@@ -55,7 +55,7 @@ async function report(){
     <div class="card"><h3><i class="dot" style="background:var(--bad)"></i>Olumsuz yönler ve öneriler</h3><ul class="list">${arr(r.olumsuz).map(x => `<li><b>${esc(x.baslik)}</b><span>${esc(x.oneri)}</span></li>`).join('') || '<li class="mut">—</li>'}</ul></div>
    </div>
    <div class="card" style="margin-top:18px"><h3>Başvuru notu</h3><p class="note" id="note"></p><div class="row" style="margin-top:10px"><button class="btn ghost s" id="cp">Kopyala</button><span class="sm mut">${r.not ? chars(r.not) + ' karakter' : ''}</span></div></div>
-   ${t ? `<div class="card cvwrap" style="margin-top:18px"><h3>Bu ilan için uyarladığın CV</h3><ul class="chg">${arr(t.chg).map(x => `<li>${esc(x)}</li>`).join('')}</ul>${arr(t.warns).map(w => `<div class="warnl">⚠ ${esc(w)}</div>`).join('')}<div class="row" style="margin:12px 0"><button class="btn or" id="pdf">PDF indir</button></div>${CV.html(t.cv)}</div>`
+   ${t ? `<div class="card cvwrap" style="margin-top:18px"><h3>Bu ilan için uyarladığın CV</h3><ul class="chg">${arr(t.chg).map(x => `<li>${esc(x)}</li>`).join('')}</ul>${arr(t.warns).map(w => `<div class="warnl">⚠ ${esc(w)}</div>`).join('')}<div class="row" style="margin:12px 0"><button class="btn ghost" id="pview">PDF'i önizle</button><button class="btn or" id="pdf">PDF indir</button></div>${CV.html(t.cv)}</div>`
        : `<p class="sm mut" style="margin-top:18px">Bu ilan için henüz CV uyarlamadın. Panelde "CV'mi bu ilana uyarla"ya basabilirsin.</p>`}
    ${reqTable}
    ${how}
@@ -69,6 +69,7 @@ async function report(){
   $('#note').textContent = r.not || '—';
   $('#cp').addEventListener('click', ev => copy(r.not || '', ev.currentTarget));
   if(t) $('#pdf').addEventListener('click', () => CV.download(CV.pdf(t.cv), CV.fileName(t.cv, j)));
+  if(t) $('#pview').addEventListener('click', () => CV.preview(CV.pdf(t.cv)));
 }
 key ? report() : list();
 }

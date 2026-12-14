@@ -200,6 +200,12 @@ $('#pdf').addEventListener('click', () => {
   catch(e){ st('#pst', 'PDF oluşturulamadı: ' + esc(e.message), true) }
 });
 
+$('#pview').addEventListener('click', () => {
+  if(!out) return;
+  try{ CV.preview(CV.pdf(out)); st('#pst', 'PDF yeni sekmede açıldı. Beğenirsen buradan ya da o sekmeden indir.') }
+  catch(e){ st('#pst', 'PDF oluşturulamadı: ' + esc(e.message), true) }
+});
+
 /* ---- başlat ---- */
 chrome.tabs.onActivated.addListener(() => { misses = 2; manual = false; tick() });
 chrome.tabs.onUpdated.addListener((id, info) => { if(info.url || info.status === 'complete'){ manual = false; tick() } });

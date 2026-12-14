@@ -222,5 +222,12 @@ function download(blob, name){
   a.href = u; a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000);
 }
 
-self.CV = {readFile, parsePrompt, matchPrompt, MATCH_RULES, score, tailorPrompt, cvToText, check, html, pdf, fileName, download};
+// PDF'i indirmeden önce Chrome'un PDF görüntüleyicisinde yeni sekmede aç
+function preview(blob){
+  const u = URL.createObjectURL(blob);
+  if(self.chrome?.tabs?.create) chrome.tabs.create({url:u}); else window.open(u, '_blank');
+  setTimeout(() => URL.revokeObjectURL(u), 10 * 60 * 1000);
+}
+
+self.CV = {readFile, parsePrompt, matchPrompt, MATCH_RULES, score, tailorPrompt, cvToText, check, html, pdf, fileName, download, preview};
 })();
